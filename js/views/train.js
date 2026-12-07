@@ -4,6 +4,8 @@ import { ofType } from '../core/model.js';
 import { fmtDate, fmtNum, addDays } from '../core/util.js';
 import { SEASON_WEEKS, TOTAL_WEEKS, SEASON_META } from '../core/defaults.js';
 import { estMinutes } from './today.js';
+import { thumb, exerciseSheet, guide } from '../exercise.js';
+import { MUSCLES } from '../core/guides.js';
 
 export function render(c, args) {
   const workouts = ofType(c.recs, 'workout');
@@ -17,7 +19,7 @@ export function render(c, args) {
   return `<div class="stack">
     <div class="row between wrap">
       <div><div class="up">Season ${plan.season + 1} · ${esc(SEASON_META[plan.season].name)}</div><h1>Week ${w + 1}<span class="dim" style="font-size:16px"> of ${TOTAL_WEEKS}</span></h1>
-        <div class="muted small">${plan.start ? fmtDate(plan.start) + ' – ' + fmtDate(addDays(plan.start, 6)) : ''} · ${phaseText(plan, c.s)}</div></div>
+        <div class="muted small">${plan.start ? fmtDate(plan.start) + ' to ' + fmtDate(addDays(plan.start, 6)) : ''} · ${phaseText(plan, c.s)}</div></div>
       <div class="row">
         <a class="icon-btn" href="#/train/week/${Math.max(0, w - 1)}" aria-label="Previous week">${icon('back')}</a>
         ${w !== c.week ? `<a class="btn sm" href="#/train">This week</a>` : ''}
@@ -60,8 +62,8 @@ function sessionCard(s, c, workouts, doneSet, w) {
         const unit = ex.kind === 'time' ? 's' : '';
         const tgt = t.sets[0];
         const kg = tgt.kg ? ` @ ${fmtNum(tgt.kg, tgt.kg % 1 ? 1 : 0)} kg` : '';
-        return `<div class="li" style="padding:9px 0"><div class="grow"><div class="t" style="font-size:14px">${esc(ex.name)}${i.ladder ? ` <span class="chip" style="padding:1px 7px;font-size:10.5px">L${i.ladderPos + 1}/${i.ladderLen}</span>` : ''}</div>
-          <div class="s">${i.sets} × ${i.min}${i.max !== i.min ? '–' + i.max : ''}${unit}${ex.uni ? ' /side' : ''} · next: ${tgt.reps ?? tgt.secs}${unit}${kg}</div></div></div>`;
+        return `<button class="li link ex-row" data-ex="${esc(i.exId)}">${thumb(i.exId)}<div class="grow" style="text-align:left"><div class="t" style="font-size:14px">${esc(ex.name)}${i.ladder ? ` <span class="chip" style="padding:1px 7px;font-size:10.5px">L${i.ladderPos + 1}/${i.ladderLen}</span>` : ''}</div>
+          <div class="s">${i.sets} × ${i.min}${i.max !== i.min ? '-' + i.max : ''}${unit}${ex.uni ? ' /side' : ''} · next: ${tgt.reps ?? tgt.secs}${unit}${kg}</div></div>${icon('chev', 'dim')}</button>`;
       }).join('')}
     </div></div>`;
 }
@@ -85,16 +87,22 @@ function history(c, workouts) {
 function library(c, workouts) {
   const used = new Set(workouts.flatMap(w => (w.data.exercises || []).map(e => e.exId)));
   const groups = {};
-  for (const ex of Object.values(EXERCISES)) (groups[ex.equip === 'gym' ? 'Gym' : 'Home (bell + bodyweight)'] ||= []).push(ex);
+  for (const ex of Object.values(EXERCISES)) (groups[ex.equip === 'gym' ? 'Gym' : 'Home: kettlebell + bodyweight'] ||= []).push(ex);
   return `<div class="stack">
     <div class="row"><a class="icon-btn" href="#/train" aria-label="Back">${icon('back')}</a><h1>Exercises & PRs</h1></div>
-    ${Object.entries(groups).map(([g, list]) => `<div class="card"><h3>${g}</h3><div class="list" style="margin-top:4px">
+    <p class="small muted" style="margin:-4px 0 0">Tap any exercise for the animated how-to, muscles, mistakes and your history.</p>
+    ${Object.entries(groups).map(([g, list]) => `<div class="card"><h3>${g}</h3><div class="lib" style="margin-top:10px">
       ${list.sort((a, b) => used.has(b.id) - used.has(a.id)).map(ex => {
         const pr = ex.equip === 'gym' ? bestE1rm(workouts, ex.id) : bestReps(workouts, ex.id);
-        return `<details class="li" style="display:block"><summary style="list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center">
-          <div class="grow"><div class="t" style="font-size:14px">${esc(ex.name)}</div><div class="s">${ex.group}${ex.uni ? ' · per side' : ''}</div></div>
-          ${pr ? `<span class="chip accent">${ex.equip === 'gym' ? fmtNum(pr, 1) + ' kg e1RM' : fmtNum(pr) + (ex.kind === 'time' ? ' s' : ' reps')}</span>` : ''}</summary>
-          <ul class="cues">${ex.cues.map(q => `<li>${esc(q)}</li>`).join('')}</ul></details>`;
+        const gd = guide(ex.id);
+        return `<button class="lib-card" data-ex="${ex.id}">${thumb(ex.id, 'lib-fig')}
+          <div class="lib-n">${esc(ex.name)}</div>
+          <div class="lib-m">${gd ? gd.primary.map(m => esc(MUSCLES[m] || m)).join(', ') : esc(ex.group)}</div>
+          ${pr ? `<span class="chip accent lib-pr">${ex.equip === 'gym' ? fmtNum(pr, 1) + ' kg' : fmtNum(pr) + (ex.kind === 'time' ? ' s' : ' reps')}</span>` : ''}</button>`;
       }).join('')}</div></div>`).join('')}
   </div>`;
+}
+
+export function mount(root, c) {
+  root.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => exerciseSheet(c, b.dataset.ex)));
 }

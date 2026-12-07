@@ -100,7 +100,7 @@ export function e1rm(kg, reps) {
 }
 
 export function fmtNum(x, dp = 0) {
-  if (x == null || !Number.isFinite(x)) return '–';
+  if (x == null || !Number.isFinite(x)) return '-';
   return x.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp });
 }
 

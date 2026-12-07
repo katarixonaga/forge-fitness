@@ -69,6 +69,8 @@ When both devices are signed in, lock the door:
 
 Re-importing the same file is always safe. Duplicates are skipped.
 
+You can also import during the first setup (step 1 of the welcome screen). FORGE then offers to start the run at your first weigh-in and fills in your start weight. A start date in the past is fine: the weeks before you began using FORGE are grace weeks, so they earn XP but never cost any. You can change the start date later in **More → Profile & plan**.
+
 ## Local development
 
 ```powershell

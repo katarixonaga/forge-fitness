@@ -23,10 +23,10 @@ export function render(c, args) {
       <div class="seg">${RANGES.map(([k, l]) => `<button data-range="${k}" class="${k === range ? 'on' : ''}">${l}</button>`).join('')}</div></div>
 
     <div class="grid g4">
-      <div class="kpi"><div class="l">Trend</div><div class="v">${tNow ? fmtNum(tNow.trend, 1) : '–'}<small>kg</small></div><div class="d">${lost != null ? `${lost >= 0 ? '−' : '+'}${fmtNum(Math.abs(lost), 1)} kg since start` : 'no weigh-ins yet'}</div></div>
-      <div class="kpi"><div class="l">Rate</div><div class="v">${rc.ratePct != null ? fmtNum(rc.ratePct, 2) : '–'}<small>%/wk</small></div><div class="d ${rc.status === 'on' ? 'good' : rc.status === 'fast' ? 'bad' : 'warn'}">${en ? `target ${fmtNum(en.targetRatePct, 2)} %` : ''}</div></div>
-      <div class="kpi"><div class="l">Goal ETA</div><div class="v" style="font-size:19px">${eta?.done ? 'Reached' : eta?.date ? fmtDate(eta.date, { month: 'short', year: 'numeric' }) : '–'}</div><div class="d">${eta?.remaining ? `${fmtNum(eta.remaining, 1)} kg to ${fmtNum(en.goal, 1)}` : ''}</div></div>
-      <div class="kpi"><div class="l">Body fat</div><div class="v">${bf ? fmtNum(bf.pct, 1) : '–'}<small>%</small></div><div class="d">${bf ? `${bf.src} · ${fmtDate(bf.date)}` : 'scan or smart scale'}</div></div>
+      <div class="kpi"><div class="l">Trend</div><div class="v">${tNow ? fmtNum(tNow.trend, 1) : '-'}<small>kg</small></div><div class="d">${lost != null ? `${lost >= 0 ? '−' : '+'}${fmtNum(Math.abs(lost), 1)} kg since start` : 'no weigh-ins yet'}</div></div>
+      <div class="kpi"><div class="l">Rate</div><div class="v">${rc.ratePct != null ? fmtNum(rc.ratePct, 2) : '-'}<small>%/wk</small></div><div class="d ${rc.status === 'on' ? 'good' : rc.status === 'fast' ? 'bad' : 'warn'}">${en ? `target ${fmtNum(en.targetRatePct, 2)} %` : ''}</div></div>
+      <div class="kpi"><div class="l">Goal ETA</div><div class="v" style="font-size:19px">${eta?.done ? 'Reached' : eta?.date ? fmtDate(eta.date, { month: 'short', year: 'numeric' }) : '-'}</div><div class="d">${eta?.remaining ? `${fmtNum(eta.remaining, 1)} kg to ${fmtNum(en.goal, 1)}` : ''}</div></div>
+      <div class="kpi"><div class="l">Body fat</div><div class="v">${bf ? fmtNum(bf.pct, 1) : '-'}<small>%</small></div><div class="d">${bf ? `${bf.src} · ${fmtDate(bf.date)}` : 'scan or smart scale'}</div></div>
     </div>
 
     <div class="card">
@@ -58,7 +58,7 @@ export function render(c, args) {
           <p class="small muted" style="margin-top:6px">${esc(mg.msg)}</p>
           ${mg.dW != null ? `<div class="grid g3" style="margin-top:10px">
             <div class="kpi"><div class="l">Weight</div><div class="v" style="font-size:18px">${fmtNum(-mg.dW, 1)}</div></div>
-            <div class="kpi"><div class="l">Fat</div><div class="v" style="font-size:18px">${mg.dF != null ? fmtNum(-mg.dF, 1) : '–'}</div></div>
+            <div class="kpi"><div class="l">Fat</div><div class="v" style="font-size:18px">${mg.dF != null ? fmtNum(-mg.dF, 1) : '-'}</div></div>
             <div class="kpi"><div class="l">Muscle</div><div class="v" style="font-size:18px">${fmtNum(-mg.dM, 1)}</div></div></div>
             <div class="tiny dim" style="margin-top:6px">kg change, ${fmtDate(mg.ref.date)} → ${fmtDate(mg.last.date)}</div>` : ''}
         </div>

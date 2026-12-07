@@ -6,6 +6,9 @@ import { icon, esc, sheet, toast } from '../ui.js';
 import { planWeek, resolveItem, nextTarget, EXERCISES, bestE1rm, bestReps } from '../core/program.js';
 import { ofType } from '../core/model.js';
 import { isoDate, pad, uid, num, e1rm, fmtNum } from '../core/util.js';
+import { computeGame } from '../core/game.js';
+import { exerciseSheet, mountFigures } from '../exercise.js';
+import { hasFigure } from '../figure.js';
 
 const DRAFT = 'forge.draft';
 const loadDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT)); } catch { return null; } };
@@ -65,16 +68,18 @@ export function render(c, args) {
 function exerciseCard(it, xi) {
   const unit = it.kind === 'time' ? 'sec' : 'reps';
   const ex = EXERCISES[it.exId];
-  return `<div class="card ex" data-x="${xi}">
+  const allDone = it.sets.every(x => x.done);
+  return `<div class="card ex ${allDone ? 'ex-done' : ''}" data-x="${xi}">
     <div class="ex-h">
+      ${hasFigure(it.exId) ? `<button class="ex-fig" data-how="${esc(it.exId)}" aria-label="How to do ${esc(it.name)}"><span data-fig="${esc(it.exId)}"></span></button>` : ''}
       <div class="grow">
         <div class="ex-n">${esc(it.name)} ${it.level ? `<span class="chip" style="font-size:10.5px;padding:1px 7px">Level ${it.level}</span>` : ''}${it.levelUp ? ' <span class="chip accent">New!</span>' : ''}</div>
-        <div class="small muted">${it.sets.length} × ${it.min}${it.max !== it.min ? '–' + it.max : ''} ${unit}${it.uni ? ' per side' : ''} · rest ${it.rest}s</div>
+        <div class="small muted">${it.sets.length} × ${it.min}${it.max !== it.min ? '-' + it.max : ''} ${unit}${it.uni ? ' per side' : ''} · rest ${it.rest}s</div>
         <div class="small" style="margin-top:4px;color:var(--a2)">${esc(it.hint)}${it.note ? ' · ' + esc(it.note) : ''}</div>
+        <button class="linkbtn small" data-how="${esc(it.exId)}" style="margin-top:6px">${icon('book')} How to do it</button>
       </div>
-      <button class="icon-btn" data-cues="${xi}" aria-label="Form cues">${icon('info')}</button>
     </div>
-    <ul class="cues hidden" id="cues-${xi}">${ex.cues.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
+    ${ex.cues?.length ? `<div class="cue-line">${ex.cues.map(q => `<span>${esc(q)}</span>`).join('')}</div>` : ''}
     <div class="sets">
       <div class="set-h"><span>Set</span><span>kg</span><span>${unit}</span><span></span></div>
       ${it.sets.map((s, si) => setRow(it, xi, s, si)).join('')}
@@ -117,6 +122,7 @@ export function mount(root, c, args) {
   };
 
   const view = root.firstElementChild; // fresh per render, so listeners never stack up
+  mountFigures(view);
   view.addEventListener('input', (e) => {
     const row = e.target.closest('[data-s]'); if (!row) return;
     const [xi, si] = row.dataset.s.split(':').map(Number);
@@ -133,7 +139,7 @@ export function mount(root, c, args) {
 
   view.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.cues != null) { root.querySelector('#cues-' + t.dataset.cues).classList.toggle('hidden'); return; }
+    if (t.dataset.how) { exerciseSheet(c, t.dataset.how); return; }
     if (t.hasAttribute('data-ok')) {
       const row = t.closest('[data-s]');
       const [xi, si] = row.dataset.s.split(':').map(Number);
@@ -141,6 +147,7 @@ export function mount(root, c, args) {
       s.done = !s.done;
       if (s.done && s.v == null) { s.v = s.t; row.querySelector('[data-f=v]').value = s.t ?? ''; }
       row.classList.toggle('done', s.done);
+      t.closest('.ex')?.classList.toggle('ex-done', it.sets.every(x => x.done));
       saveDraft(d); progress();
       if (s.done) { navigator.vibrate?.(15); startRest(it.rest, it.sets.every(x => x.done) ? 'Next exercise' : `Set ${si + 2}`); }
       return;
@@ -189,6 +196,7 @@ async function finish(c, d) {
         if (prev && now > prev) prs.push(`${ex.name}: ${now} ${ex.kind === 'time' ? 's' : 'reps'} (+${now - prev})`);
       }
     }
+    const before = computeGame(db.all(), c.s, c.today);
     const start = new Date(d.startedAt);
     const vol = exercises.reduce((a, e) => a + e.sets.reduce((b, s) => b + (s.kg || 0) * (s.reps || 0), 0), 0);
     await db.put({
@@ -197,12 +205,23 @@ async function finish(c, d) {
         plan: { week: d.week, sessionKey: d.key }, exercises, plannedSets: total, doneSets: done },
     }, { silent: true }).finally(() => { finishing = false; });
     localStorage.removeItem(DRAFT); // only after the workout is safely stored
+    const after = computeGame(db.all(), c.s, c.today);
+    const gain = before.ready && after.ready ? after.totalXp - before.totalXp : 0;
+    const rustOff = before.ready && after.ready ? Math.max(0, (before.rust?.value || 0) - (after.rust?.value || 0)) : 0;
+    const boss = (g) => g.bosses?.find(b => b.kind === 'weight' && b.current);
+    const platesOff = before.ready && after.ready && boss(before) && boss(after) && boss(before).id === boss(after).id ? Math.max(0, (boss(before).armor || 0) - (boss(after).armor || 0)) : 0;
     c.go('today');
     c.refresh();
     sheet(`<div style="text-align:center">
       <div style="width:64px;height:64px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a1),var(--a2));color:#14161c;font-size:30px">${icon('trophy')}</div>
       <h2>${esc(d.title)} complete</h2>
       <p class="muted">${done}/${total} sets · ${Math.round((Date.now() - d.startedAt) / 60000)} min${vol ? ` · ${fmtNum(vol)} kg moved` : ''}</p></div>
+      <div class="win-grid">
+        ${gain ? `<div class="win"><b class="grad-text">+${fmtNum(gain)}</b><span>XP</span></div>` : ''}
+        ${rustOff ? `<div class="win"><b class="good">-${fmtNum(rustOff)}</b><span>rust scraped off</span></div>` : ''}
+        ${platesOff ? `<div class="win"><b class="good">${platesOff}</b><span>boss armor plate${platesOff > 1 ? 's' : ''} broken</span></div>` : ''}
+        ${prs.length ? `<div class="win"><b class="good">${prs.length}</b><span>new record${prs.length > 1 ? 's' : ''}</span></div>` : ''}
+      </div>
       ${prs.length ? `<div class="card flat" style="margin-top:12px"><div class="up">New personal records</div><div class="list">${prs.map(p => `<div class="li small">${icon('bolt', 'good')} ${esc(p)}</div>`).join('')}</div></div>` : ''}
       <button class="btn primary block lg" data-close style="margin-top:16px">Nice</button>`);
   };

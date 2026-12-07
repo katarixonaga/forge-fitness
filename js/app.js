@@ -2,7 +2,7 @@
 
 import * as db from './core/db.js';
 import { startAutoSync, onSync, syncState, finishLinkSignIn } from './core/sync.js';
-import { computeGame } from './core/game.js';
+import { computeGame, XP } from './core/game.js';
 import { weightSeries, weightTrend, energy } from './core/model.js';
 import { planWeek, weekIndex } from './core/program.js';
 import { ACCENTS } from './core/defaults.js';
@@ -24,7 +24,7 @@ const NAV = [
 ];
 
 let memo = null;
-let lastLevel = null, lastXp = null;
+let lastLevel = null, lastXp = null, lastBosses = null;
 
 /** Everything views need, computed once per data change. */
 export function ctx() {
@@ -103,13 +103,37 @@ export function render() {
   } finally { rendering = false; }
 }
 
-/** Celebrate XP and level changes caused by the user's own actions. */
+/** Celebrate XP and level changes caused by the user's own actions (and big moments with a full-screen card). */
 function xpFeedback(c) {
   const g = c.game;
   if (!g.ready) return;
+  const beaten = new Set((g.bosses || []).filter(b => b.defeated).map(b => b.id));
   if (lastXp != null && g.totalXp > lastXp) toast(`${icon('bolt')}<span><b class="grad-text">+${g.totalXp - lastXp} XP</b></span>`, 'xp', 2200);
-  if (lastLevel != null && g.level > lastLevel) toast(`${icon('crown')}<span><b>Level ${g.level}</b> · ${esc(g.title)}</span>`, 'xp', 4500);
-  lastXp = g.totalXp; lastLevel = g.level;
+  const newBosses = lastBosses ? (g.bosses || []).filter(b => b.defeated && !lastBosses.has(b.id)) : [];
+  if (newBosses.length) {
+    const b = newBosses[newBosses.length - 1];
+    celebrate({ ic: 'sword', kicker: 'Boss defeated', title: b.name, sub: newBosses.length > 1 ? `${newBosses.length} bosses fell at once. +${newBosses.length * XP.boss} XP.` : `+${XP.boss} XP. The next one is already waiting.` });
+  } else if (lastLevel != null && g.level > lastLevel) {
+    celebrate({ ic: 'crown', kicker: 'Level up', title: `Level ${g.level}`, sub: `${esc(g.title)}. Your level never drops; every rep from here builds on it.` });
+  }
+  lastXp = g.totalXp; lastLevel = g.level; lastBosses = beaten;
+}
+
+function celebrate({ ic, kicker, title, sub }) {
+  document.querySelector('.celebrate')?.remove();
+  const colors = ['var(--a1)', 'var(--a2)', 'var(--good)', '#fff'];
+  const sparks = [...Array(18)].map((_, i) => {
+    const a = (i / 18) * Math.PI * 2, d = 90 + (i % 3) * 40;
+    return `<i class="cel-spark" style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px;--r:${i * 40}deg;background:${colors[i % 4]};animation-delay:${(i % 4) * 40}ms"></i>`;
+  }).join('');
+  const el = document.createElement('div');
+  el.className = 'celebrate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', kicker);
+  el.innerHTML = `<div class="cel-box">${sparks}<div class="cel-ic">${icon(ic)}</div><div class="cel-k">${esc(kicker)}</div><div class="cel-t">${esc(title)}</div><div class="cel-s">${sub}</div>
+    <button class="btn primary block" style="margin-top:18px">Keep going</button></div>`;
+  const close = () => el.remove();
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('button')) close(); });
+  document.body.appendChild(el);
+  el.querySelector('button').focus();
 }
 
 function linkToast(r) {
@@ -128,6 +152,7 @@ async function boot() {
   const link = await finishLinkSignIn().catch(e => ({ error: e.message }));
   const c = ctx();
   lastXp = c.game.ready ? c.game.totalXp : null; lastLevel = c.game.ready ? c.game.level : null;
+  lastBosses = c.game.ready ? new Set((c.game.bosses || []).filter(b => b.defeated).map(b => b.id)) : null;
   // Never re-render under the user's thumbs mid-workout; the logger keeps its own draft.
   const inWorkout = () => parseRoute().name === 'workout';
   db.subscribe((reason) => { if (inWorkout() || reason === 'sync') { memo = null; return; } render(); });

@@ -14,6 +14,8 @@ It works on phone and desktop, offline, and installs as an app.
   - Every 6th week is lighter. Every 13th week is a diet break plus deload.
 - **Workout logger.**
   - Targets are prefilled with double progression: one more rep, then more weight.
+  - Every exercise has an animated figure (original SVG, drawn in code) with the worked muscles highlighted.
+  - Tap it for the full guide: setup, steps, breathing, what you should feel, common mistakes, easier and harder options, and your last sessions.
   - Rest timer with vibration and a beep, and the screen stays awake.
   - The draft survives a reload. PRs are detected when you finish.
 - **Energy engine.**
@@ -32,7 +34,18 @@ It works on phone and desktop, offline, and installs as an app.
   - Boss fights: every 5 kg of trend weight, body fat and visceral fat.
   - 32 achievements, and accent themes unlocked by level.
   - Character sheet: STR, END, COMP, REC, DISC.
-  - **Low-power week:** a busy week shrinks to 2 short sessions instead of breaking the streak. XP is never taken away.
+  - Season story: each season has its own chapters, unlocked at tiers 10, 20 and 30.
+  - Journey map: all 104 weeks as squares, coloured by how each week went.
+  - Today's mission: weigh-in, food, steps and the planned session. Winning the day pays XP.
+  - Real rewards: tie things you want to a level, a session count, a season tier or a boss.
+  - **Low-power week:** a busy week shrinks to 2 short sessions instead of breaking the streak.
+- **Consistency has consequences.**
+  - **Rust** (0 to 100) grows with every missed session and dulls all stats. Work grinds it off.
+  - **Hard mode** (on by default, can be turned off): a missed planned session costs season XP, a week with zero sessions costs more. Your lifetime level never drops.
+  - **Shame cards**: an unshielded missed week stays on Today until a perfect week redeems it.
+  - **Comeback quest** after every missed week, and boss **armor plates** that only completed sessions break.
+  - **Pause weeks** for sickness or holidays: 2 per season, no obligations.
+- **Any start date.** Pick a date in the past and import your history. Weeks before you started using FORGE are grace weeks: they earn XP from imported data but are never punished.
 - **Imports, parsed in the browser.** Nothing is uploaded anywhere except your own Supabase project.
   - Samsung Health personal-data export (zip or folder).
   - Zepp Life export (Mi scale).
@@ -51,6 +64,9 @@ It works on phone and desktop, offline, and installs as an app.
 |---|---|
 | `js/core/` | Pure logic: plan, model, game, store, sync. Unit-tested in Node. |
 | `js/views/` | Screens. |
+| `js/figure.js`, `js/core/poses.js` | Animated exercise figures: a small 2D rig and keyframes for all 66 exercises. |
+| `js/core/guides.js`, `js/core/lore.js` | Exercise guides and season story text. |
+| `dev/figures.html` | Dev page that shows every figure and its keyframes. |
 | `js/importers/` | File parsers. |
 | `tests/` | `npm test` (Node 20+). |
 | `supabase/schema.sql` | The sync table and its security policies. |

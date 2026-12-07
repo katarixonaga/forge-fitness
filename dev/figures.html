@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORGE figures (dev)</title>
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { padding: 16px; }
+  .grid-f { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cw, 260px), 1fr)); gap: 12px; }
+  .cell { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+  .cell h4 { margin: 0 0 4px; font-size: 13px; }
+  .cell .anim { aspect-ratio: 200 / 140; }
+  .keys { display: flex; gap: 4px; margin-top: 4px; }
+  .keys > div { flex: 1; aspect-ratio: 200/140; background: var(--bg2); border-radius: 8px; }
+  .missing { color: var(--bad); font-size: 12px; }
+</style>
+</head>
+<body>
+<h2>Figures</h2>
+<p class="small muted" id="stat"></p>
+<div class="grid-f" id="g"></div>
+<script type="module">
+  import { FIG } from '../js/core/poses.js';
+  import { EXERCISES } from '../js/core/program.js';
+  import { animateFigure, figureSvg } from '../js/figure.js';
+  let GUIDES = {};
+  try { GUIDES = (await import('../js/core/guides.js')).GUIDES; } catch {}
+  const qs = new URLSearchParams(location.search); const only = qs.get('only'); if (qs.get('cw')) document.body.style.setProperty('--cw', qs.get('cw') + 'px'); if (qs.has('static')) document.head.insertAdjacentHTML('beforeend', '<style>.anim{display:none}</style>'); const from = +(qs.get('from') || 0), count = +(qs.get('n') || 999);
+  const ids = Object.keys(EXERCISES).filter(id => !only || only.split(',').includes(id)).slice(from, from + count);
+  const g = document.getElementById('g');
+  document.getElementById('stat').textContent = `${Object.keys(FIG).length} / ${Object.keys(EXERCISES).length} figures`;
+  for (const id of ids) {
+    const d = document.createElement('div'); d.className = 'cell';
+    const mus = GUIDES[id] ? GUIDES[id].primary : [];
+    d.innerHTML = `<h4>${EXERCISES[id].name} <span class="dim">${id}</span></h4>` + (FIG[id] ? `<div class="anim"></div><div class="keys">${Object.keys(FIG[id].keys).map(k => `<div title="${k}">${figureSvg(id, { key: k, muscles: mus })}</div>`).join('')}</div>` : '<div class="missing">no figure</div>');
+    g.appendChild(d);
+    if (FIG[id]) animateFigure(d.querySelector('.anim'), id, { muscles: mus });
+  }
+</script>
+</body>
+</html>

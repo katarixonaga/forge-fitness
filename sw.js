@@ -1,10 +1,10 @@
 // Offline shell. Network-first for app files (updates land on the next load),
 // cache fallback when offline. Supabase calls are never cached.
-const CACHE = 'forge-v3';
+const CACHE = 'forge-v4';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
-  './js/app.js', './js/ui.js', './js/charts.js', './js/actions.js',
-  './js/core/util.js', './js/core/defaults.js', './js/core/db.js', './js/core/sync.js', './js/core/program.js', './js/core/model.js', './js/core/game.js',
+  './js/app.js', './js/ui.js', './js/charts.js', './js/actions.js', './js/figure.js', './js/exercise.js', './js/importflow.js',
+  './js/core/util.js', './js/core/defaults.js', './js/core/db.js', './js/core/sync.js', './js/core/program.js', './js/core/model.js', './js/core/game.js', './js/core/poses.js', './js/core/guides.js', './js/core/lore.js',
   './js/views/today.js', './js/views/train.js', './js/views/workout.js', './js/views/progress.js', './js/views/season.js', './js/views/more.js', './js/views/onboard.js',
   './js/importers/index.js', './js/importers/common.js', './js/importers/unzip.js', './js/importers/csv.js', './js/importers/samsung.js', './js/importers/zepp.js', './js/importers/nutrition.js',
 ];
