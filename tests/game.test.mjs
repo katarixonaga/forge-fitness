@@ -284,3 +284,10 @@ test('grace weeks: a past start date earns XP but no penalties, rust, shame or s
   // Without trackingFrom the same history is judged in full.
   assert.equal(computeGame(recs, S, addDays(mon(4), 2)).weeks[1].status, 'missed');
 });
+
+test('DISC ignores grace and paused weeks', () => {
+  const s = { ...S, trackingFrom: mon(5) };
+  const g = computeGame([...week(5)], s, mon(6)); // weeks 0-4 grace and empty, week 5 complete
+  const disc = g.stats.list.find(x => x.key === 'DISC');
+  assert.equal(disc.raw ?? disc.value, 100);
+});

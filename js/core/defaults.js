@@ -16,7 +16,8 @@ export const DEFAULT_SETTINGS = {
   proteinPerKgGoal: 2.0,  // g protein per kg goal weight
   maxLossPctPerWeek: 1.0, // hard ceiling for the rate engine
   lowPowerWeeks: [],      // ISO week keys like '2027-W05' flagged as low-power
-  trackingFrom: null,     // first day the game judges weeks; earlier weeks (past start date) are grace weeks
+  trackingFrom: null,
+  rulesV2: false,         // set once the consequence rules exist for this install (migration guard)     // first day the game judges weeks; earlier weeks (past start date) are grace weeks
   hardMode: true,         // missed planned sessions cost season XP (lifetime level never drops)
   pausedWeeks: [],        // ISO week keys paused for sickness/injury/holidays (max 2 per season count)
   rewards: [],            // real-life rewards: [{ id, text, kind: 'level'|'boss'|'season_tier'|'sessions', value }]

@@ -474,8 +474,9 @@ function characterStats({ recs, settings, today, workouts, weeks, bf, trend, dai
   const REC = Math.round(sm ? clamp(30 + (sm / 60 - 6) * 35, 5, 100) : 50);
 
   // DISC: share of planned strength sessions done over the last 8 weeks.
-  const recent = weeks.slice(-8);
-  const planned = recent.reduce((a, w) => a + w.plan.sessions.filter(s => s.kind === 'strength' && !s.optional).length, 0);
+  // Grace, paused and the unfinished current week do not count against it.
+  const recent = weeks.filter(w => w.ended && !w.grace && !w.paused).slice(-8);
+  const planned = recent.reduce((a, w) => a + w.planned, 0);
   const did = recent.reduce((a, w) => a + w.done.length, 0);
   const DISC = Math.round(planned ? clamp((did / planned) * 100, 0, 100) : 0);
 

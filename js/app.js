@@ -112,7 +112,8 @@ function xpFeedback(c) {
   const newBosses = lastBosses ? (g.bosses || []).filter(b => b.defeated && !lastBosses.has(b.id)) : [];
   if (newBosses.length) {
     const b = newBosses[newBosses.length - 1];
-    celebrate({ ic: 'sword', kicker: 'Boss defeated', title: b.name, sub: newBosses.length > 1 ? `${newBosses.length} bosses fell at once. +${newBosses.length * XP.boss} XP.` : `+${XP.boss} XP. The next one is already waiting.` });
+    const lvl = lastLevel != null && g.level > lastLevel ? ` You also reached <b>level ${g.level}</b> · ${esc(g.title)}.` : '';
+    celebrate({ ic: 'sword', kicker: 'Boss defeated', title: b.name, sub: (newBosses.length > 1 ? `${newBosses.length} bosses fell at once. +${newBosses.length * XP.boss} XP.` : `+${XP.boss} XP. The next one is already waiting.`) + lvl });
   } else if (lastLevel != null && g.level > lastLevel) {
     celebrate({ ic: 'crown', kicker: 'Level up', title: `Level ${g.level}`, sub: `${esc(g.title)}. Your level never drops; every rep from here builds on it.` });
   }
@@ -150,6 +151,12 @@ async function boot() {
   }
   // Coming back from the sign-in email link: take the session out of the URL first.
   const link = await finishLinkSignIn().catch(e => ({ error: e.message }));
+  // One-time: installs from before the consequence rules start being judged today, never retroactively.
+  const s0 = db.settings();
+  if (s0.onboarded && !s0.rulesV2) {
+    const today = isoDate();
+    await db.saveSettings({ rulesV2: true, ...(s0.trackingFrom || !s0.startDate || s0.startDate >= today ? {} : { trackingFrom: today }) });
+  }
   const c = ctx();
   lastXp = c.game.ready ? c.game.totalXp : null; lastLevel = c.game.ready ? c.game.level : null;
   lastBosses = c.game.ready ? new Set((c.game.bosses || []).filter(b => b.defeated).map(b => b.id)) : null;

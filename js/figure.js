@@ -281,9 +281,9 @@ export function animateFigure(el, exId, { muscles = [], speed = 1 } = {}) {
     draw(pose || keyPose(def, seq[0][0]));
     raf = visible && !document.hidden ? requestAnimationFrame(frame) : 0;
   };
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf && !stopped) raf = requestAnimationFrame(frame); });
+  const io = new IntersectionObserver(([e]) => { if (!el.isConnected) { stop(); return; } visible = e.isIntersecting; if (visible && !raf && !stopped) raf = requestAnimationFrame(frame); });
   io.observe(el);
-  const onVis = () => { if (!document.hidden && visible && !raf && !stopped) raf = requestAnimationFrame(frame); };
+  const onVis = () => { if (!el.isConnected) { stop(); return; } if (!document.hidden && visible && !raf && !stopped) raf = requestAnimationFrame(frame); };
   document.addEventListener('visibilitychange', onVis);
   function stop() { stopped = true; cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', onVis); }
   raf = requestAnimationFrame(frame);
