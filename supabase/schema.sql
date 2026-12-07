@@ -18,6 +18,12 @@ create index if not exists records_user_server_ts on public.records (user_id, se
 
 alter table public.records enable row level security;
 
+-- Newer Supabase projects do not grant table access to the API roles automatically.
+-- Signed-in users may touch the table (RLS below limits them to their own rows);
+-- signed-out visitors get nothing.
+grant select, insert, update, delete on public.records to authenticated;
+revoke all on public.records from anon;
+
 drop policy if exists "own rows select" on public.records;
 drop policy if exists "own rows insert" on public.records;
 drop policy if exists "own rows update" on public.records;
