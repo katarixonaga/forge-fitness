@@ -1,0 +1,77 @@
+# FORGE setup (one time, about 20 minutes, all free)
+
+Three parts: put the app online (GitHub Pages), create the sync database (Supabase), connect your phone and PC.
+
+## 1. Put the app online (GitHub Pages)
+
+The code repo is public, which is fine: it holds **no data**. Your numbers live in your browser and your private Supabase project.
+
+Run these in PowerShell yourself (GitHub login opens in the browser):
+
+```powershell
+cd "C:\Projects Work\forge_fitness"
+git add -A
+git commit -m "FORGE v1"
+gh repo create forge-fitness --public --source . --push
+gh api -X POST repos/katarixonaga/forge-fitness/pages -f build_type=workflow
+gh workflow run pages.yml -R katarixonaga/forge-fitness --ref main
+```
+
+After 1 to 2 minutes the app is live at **https://katarixonaga.github.io/forge-fitness/**.
+If a deploy hangs, check https://www.githubstatus.com first.
+
+## 2. Create the sync database (Supabase, free tier)
+
+1. Go to https://supabase.com and sign up (free plan, no card).
+2. **New project**: name `forge`, region **Central EU (Frankfurt)**, generate a database password and save it in your password manager. Wait about 2 minutes while it is created.
+3. **SQL Editor** → **New query** → paste the whole file `supabase/schema.sql` → **Run**. You should see "Success. No rows returned".
+4. **Authentication → Emails → Templates**:
+   - Open **Magic Link**, add this line to the message body, then save:
+     `<p>Your FORGE code: <b>{{ .Token }}</b></p>`
+   - Do the same in **Confirm signup**. Your very first login sends this template.
+5. **Project Settings → API Keys**: copy the **Project URL** (`https://xxxx.supabase.co`) and the **Publishable key** (`sb_publishable_...`). The legacy `anon` key (`eyJ...`) also works.
+
+   Both are meant to be public. Row Level Security in `schema.sql` makes every row readable only by its owner.
+
+## 3. Connect your devices
+
+On the PC, then again on the phone (Samsung Internet or Chrome):
+
+1. Open the app → **More** → **Cloud sync**.
+2. Paste the Project URL and the key → **Save connection**.
+3. Enter your email → **Email me a code** → type the 6-digit code from the email → **Sign in**.
+4. On the phone, use the browser menu → **Add to Home screen**. FORGE then runs full-screen like an app.
+
+When both devices are signed in, lock the door:
+- Supabase → **Authentication → Sign In / Providers** → turn off **Allow new users to sign up**.
+- Nobody else can create an account in your project after that.
+
+## Good to know
+
+- **Pause rule.** Free projects pause after 7 days without any activity. Opening FORGE every few days keeps it awake. If it ever pauses: Supabase dashboard → **Restore project**. Your data is kept.
+- **Backups.** The free tier has no backups. Once a month: **More** → **Backup (.json)**, and drop the file in OneDrive.
+- **Login emails.** The built-in sender allows only a few emails per hour. You log in once per device, so this does not matter.
+- **Offline.** Everything works offline, including workouts in the gym basement. Changes sync when the connection is back.
+
+## Getting your data in
+
+| Source | How | What arrives |
+|---|---|---|
+| Galaxy Watch Ultra / Samsung Health | Samsung Health → Settings → **Download personal data** → zip the folder → drop it in **More** | Workouts with heart rate, sleep and sleep stages, steps, resting HR, HRV, weight, nutrition |
+| Mi Body Composition Scale 2 | Zepp Life → Profile → Settings → Account and security → **Export data** → drop the zip | Weight, body fat, muscle, water, visceral fat, BMR |
+| Fitness First body scan (EGYM / seca) | No export exists. Type the numbers in **Gym scan**; only weight is required | Full 29-value composition with segments, muscle guard |
+| Foodvisor | Daily totals by hand (**Today → Food**), or let Foodvisor write to Health Connect so the Samsung export carries it, or drop any CSV | Calories, protein, carbs, fat |
+
+Re-importing the same file is always safe. Duplicates are skipped.
+
+## Local development
+
+```powershell
+node serve.mjs
+```
+
+```powershell
+npm test
+```
+
+The first command serves the app at http://localhost:4200. The second runs 27 unit tests: plan, energy model, game logic, importers.
