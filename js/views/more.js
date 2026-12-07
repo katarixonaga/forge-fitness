@@ -6,10 +6,10 @@ import { defaultGoalWeight, live } from '../core/model.js';
 import * as A from '../actions.js';
 
 let lastResults = null;
-let pendingEmail = sessionStorage.getItem('forge.otpEmail') || '';
 
 export function render(c) {
   const cfg = sync.config(), ses = sync.session(), st = sync.syncState;
+  const pendingEmail = sync.pendingLogin();
   const counts = {};
   for (const r of live(c.recs)) { const k = `${r.type}|${r.source}`; counts[k] = (counts[k] || 0) + 1; }
   const s = c.s;
@@ -56,8 +56,9 @@ export function render(c) {
       : !ses ? `
         <form class="stack" id="otp-form" style="margin-top:10px">
           <label class="field">Email<input name="email" type="email" autocomplete="email" value="${esc(pendingEmail)}" required></label>
-          ${pendingEmail ? `<label class="field">6-digit code from the email<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>` : ''}
-          <div class="row wrap"><button class="btn primary" name="go">${pendingEmail ? 'Sign in' : 'Email me a code'}</button>${pendingEmail ? '<button class="btn ghost" type="button" id="resend">Send a new code</button>' : ''}</div>
+          ${pendingEmail ? `<p class="small muted">Email sent. Open the <b style="color:var(--text)">sign-in link</b> on this device, in this browser. On the phone: long-press the link, copy it, and paste it into the browser that has FORGE.</p>
+          <label class="field">Or the 6-digit code, if your email shows one<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>` : `<p class="small muted">You get a sign-in link by email. Open it on this device.</p>`}
+          <div class="row wrap"><button class="btn primary" name="go">${pendingEmail ? 'Sign in with code' : 'Email me a sign-in link'}</button>${pendingEmail ? '<button class="btn ghost" type="button" id="resend">Send a new email</button>' : ''}</div>
         </form>
         <button class="btn sm ghost danger" id="forget" style="margin-top:8px">Remove connection</button>`
       : `
@@ -170,17 +171,19 @@ export function mount(root, c) {
     e.preventDefault(); const f = formData(otp);
     const btn = otp.querySelector('[name=go]'); btn.disabled = true;
     try {
+      const pendingEmail = sync.pendingLogin();
       if (!pendingEmail || f.email !== pendingEmail || !f.code) {
-        await sync.sendCode(f.email); pendingEmail = f.email; sessionStorage.setItem('forge.otpEmail', f.email);
-        toast('Code sent. Check your inbox.'); c.refresh();
+        if (pendingEmail && f.email === pendingEmail && !f.code) { toast('Open the link from the email, or type the code.', 'err'); return; }
+        await sync.sendCode(f.email);
+        toast('Sign-in email sent. Check your inbox.'); c.refresh();
       } else {
-        await sync.verifyCode(f.email, f.code); pendingEmail = ''; sessionStorage.removeItem('forge.otpEmail');
+        await sync.verifyCode(f.email, f.code);
         toast(`${icon('cloud')} Signed in. Syncing…`); c.refresh(); await sync.syncNow();
       }
     } catch (err) { toast(esc(err.message), 'err'); } finally { btn.disabled = false; }
   });
-  root.querySelector('#resend')?.addEventListener('click', async () => { try { await sync.sendCode(pendingEmail); toast('New code sent.'); } catch (err) { toast(esc(err.message), 'err'); } });
-  root.querySelector('#forget')?.addEventListener('click', () => { sync.forgetConfig(); pendingEmail = ''; sessionStorage.removeItem('forge.otpEmail'); c.refresh(); });
+  root.querySelector('#resend')?.addEventListener('click', async () => { try { await sync.sendCode(sync.pendingLogin() || formData(otp).email); toast('New sign-in email sent.'); } catch (err) { toast(esc(err.message), 'err'); } });
+  root.querySelector('#forget')?.addEventListener('click', () => { sync.forgetConfig(); c.refresh(); });
   root.querySelector('#sync-now')?.addEventListener('click', () => sync.syncNow());
   root.querySelector('#signout')?.addEventListener('click', () => { sync.signOut(); c.refresh(); });
 

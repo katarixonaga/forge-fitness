@@ -1,6 +1,6 @@
 // Offline shell. Network-first for app files (updates land on the next load),
 // cache fallback when offline. Supabase calls are never cached.
-const CACHE = 'forge-v2';
+const CACHE = 'forge-v3';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
   './js/app.js', './js/ui.js', './js/charts.js', './js/actions.js',

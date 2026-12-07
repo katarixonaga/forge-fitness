@@ -1,7 +1,7 @@
 // App shell: boot, derived state, hash router, nav, level chip, XP toasts.
 
 import * as db from './core/db.js';
-import { startAutoSync, onSync, syncState } from './core/sync.js';
+import { startAutoSync, onSync, syncState, finishLinkSignIn } from './core/sync.js';
 import { computeGame } from './core/game.js';
 import { weightSeries, weightTrend, energy } from './core/model.js';
 import { planWeek, weekIndex } from './core/program.js';
@@ -112,6 +112,11 @@ function xpFeedback(c) {
   lastXp = g.totalXp; lastLevel = g.level;
 }
 
+function linkToast(r) {
+  if (r?.ok) toast(`${icon('cloud')} Signed in as ${esc(r.email)}. Syncing…`, '', 3500);
+  else if (r?.error) toast(esc(r.error), 'err', 6000);
+}
+
 async function boot() {
   document.body.insertAdjacentHTML('afterbegin', svgDefs());
   try { await db.initStore(); }
@@ -119,19 +124,28 @@ async function boot() {
     document.getElementById('main').innerHTML = `<div class="card"><h2>Storage unavailable</h2><p class="muted">This browser blocked local storage (private mode?). FORGE needs it to keep your data.</p></div>`;
     return;
   }
+  // Coming back from the sign-in email link: take the session out of the URL first.
+  const link = await finishLinkSignIn().catch(e => ({ error: e.message }));
   const c = ctx();
   lastXp = c.game.ready ? c.game.totalXp : null; lastLevel = c.game.ready ? c.game.level : null;
   // Never re-render under the user's thumbs mid-workout; the logger keeps its own draft.
   const inWorkout = () => parseRoute().name === 'workout';
   db.subscribe((reason) => { if (inWorkout() || reason === 'sync') { memo = null; return; } render(); });
   onSync(() => { if (!syncState.busy && !inWorkout()) render(); else { memo = null; renderTop(ctx()); } });
-  addEventListener('hashchange', () => {
+  addEventListener('hashchange', async () => {
+    // A sign-in link opened in a tab that already runs FORGE.
+    if (/^#\/?(access_token|error|error_code)=|&(access_token|error_code)=/.test(location.hash)) {
+      const r = await finishLinkSignIn().catch(e => ({ error: e.message }));
+      memo = null; render(); linkToast(r);
+      return;
+    }
     // Sheets belong to the screen that opened them.
     document.querySelectorAll('.scrim').forEach(s => { if (s.dataset.route !== location.hash) s._close?.(); });
     document.querySelector('.rest')?.remove();
     render();
   });
   render();
+  linkToast(link);
   startAutoSync();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
   // Day rollover while the app stays open.

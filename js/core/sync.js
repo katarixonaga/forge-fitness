@@ -1,11 +1,14 @@
 // Supabase sync over plain fetch (Auth + PostgREST). No SDK, no build step.
-// Login: 6-digit email code (works inside an installed PWA, unlike magic links).
+// Login: email link (works with Supabase's default, locked template) or a
+// 6-digit code when a custom template includes {{ .Token }}.
 
 import { all, get, dirtyIds, clearDirty, applyRemote, subscribe, wipeLocal } from './db.js';
 
 const CFG_KEY = 'forge.sb';
 const SESSION_KEY = 'forge.session';
 const CURSOR_KEY = 'forge.cursor';
+const PENDING_KEY = 'forge.pendingLogin';
+const PENDING_MAX_MS = 2 * 3600_000;
 const BATCH = 400;
 
 export const syncState = { status: 'off', lastSync: Number(localStorage.getItem('forge.lastSync')) || null, error: null, busy: false };
@@ -23,7 +26,7 @@ export function setConfig(url, anonKey) {
 export function session() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
 function saveSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
 export function signOut() { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(CURSOR_KEY); syncState.status = 'off'; emit(); }
-export function forgetConfig() { signOut(); localStorage.removeItem(CFG_KEY); }
+export function forgetConfig() { signOut(); localStorage.removeItem(CFG_KEY); localStorage.removeItem(PENDING_KEY); }
 
 async function call(path, { method = 'GET', body, auth = true, headers = {} } = {}) {
   const c = config();
@@ -40,21 +43,66 @@ async function call(path, { method = 'GET', body, auth = true, headers = {} } = 
   return data;
 }
 
+/** Email the sign-in link (and code, if the template has one) and remember the request on this device. */
 export async function sendCode(email) {
-  await call('/auth/v1/otp', { method: 'POST', auth: false, body: { email: email.trim(), create_user: true } });
+  const e = email.trim();
+  const back = location.origin + location.pathname;
+  await call(`/auth/v1/otp?redirect_to=${encodeURIComponent(back)}`, { method: 'POST', auth: false, body: { email: e, create_user: true } });
+  localStorage.setItem(PENDING_KEY, JSON.stringify({ email: e, at: Date.now() }));
 }
+
+/** The email this device asked a sign-in for, if the request is still fresh. */
+export function pendingLogin() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING_KEY));
+    if (p?.email && Date.now() - p.at < PENDING_MAX_MS) return p.email;
+  } catch { /* fall through */ }
+  localStorage.removeItem(PENDING_KEY);
+  return '';
+}
+export function clearPendingLogin() { localStorage.removeItem(PENDING_KEY); }
 
 export async function verifyCode(email, token) {
   const s = await call('/auth/v1/verify', { method: 'POST', auth: false, body: { type: 'email', email: email.trim(), token: token.trim() } });
   if (!s?.access_token) throw new Error('Login failed.');
-  const ns = toSession(s);
+  await adopt(toSession(s));
+  return s.user;
+}
+
+/**
+ * Finish a sign-in started by the email link. Supabase redirects back with the
+ * session in the URL fragment (#access_token=...). Returns null when the URL is
+ * not a sign-in callback, else { ok } or { error }. The fragment is always removed.
+ * Only accepted when this device asked for it and the account email matches, so a
+ * link someone else crafted can never switch (and wipe) this browser's account.
+ */
+export async function finishLinkSignIn() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  if (!/(^|&)(access_token|error_code|error)=/.test(raw)) return null;
+  const q = new URLSearchParams(raw);
+  history.replaceState(null, '', location.pathname + location.search + '#/more');
+  if (!q.get('access_token')) {
+    const msg = q.get('error_description') || q.get('error') || 'Sign-in failed.';
+    return { error: /expired|invalid/i.test(msg) ? 'That sign-in link has expired or was already used. Send a new one.' : msg };
+  }
+  if (!config()) return { error: 'Save the Supabase connection on this device first, then send a new link.' };
+  const want = pendingLogin();
+  if (!want) return { error: 'This device did not ask for that sign-in link. Send a new one from here, and open it in this browser.' };
+  const user = await call('/auth/v1/user', { auth: false, headers: { Authorization: `Bearer ${q.get('access_token')}` } });
+  if (!user?.id || String(user.email || '').toLowerCase() !== want.toLowerCase()) return { error: 'That link belongs to a different email. Send a new one.' };
+  await adopt(toSession({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_in: Number(q.get('expires_in')) || 3600, user }));
+  return { ok: true, email: user.email };
+}
+
+async function adopt(ns) {
+  if (!ns.user?.id || !ns.refresh_token) throw new Error('Login failed.');
   // A different account on this browser: start clean so data never crosses accounts.
   const prevUid = localStorage.getItem('forge.uid');
   if (prevUid && prevUid !== ns.user.id) { localStorage.removeItem(CURSOR_KEY); await wipeLocal(); }
   localStorage.setItem('forge.uid', ns.user.id);
   saveSession(ns);
+  clearPendingLogin();
   syncState.status = 'idle'; emit();
-  return s.user;
 }
 
 function toSession(s) {

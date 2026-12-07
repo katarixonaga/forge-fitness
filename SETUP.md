@@ -25,10 +25,11 @@ If a deploy hangs, check https://www.githubstatus.com first.
 1. Go to https://supabase.com and sign up (free plan, no card).
 2. **New project**: name `forge`, region **Central EU (Frankfurt)**, generate a database password and save it in your password manager. Wait about 2 minutes while it is created.
 3. **SQL Editor** → **New query** → paste the whole file `supabase/schema.sql` → **Run**. You should see "Success. No rows returned".
-4. **Authentication → Emails → Templates**:
-   - Open **Magic Link**, add this line to the message body, then save:
-     `<p>Your FORGE code: <b>{{ .Token }}</b></p>`
-   - Do the same in **Confirm signup**. Your very first login sends this template.
+4. **Authentication → URL Configuration**:
+   - **Site URL**: `https://katarixonaga.github.io/forge-fitness/` → **Save**.
+   - **Redirect URLs** → **Add URL**: `https://katarixonaga.github.io/forge-fitness/**`, and a second one, `http://localhost:4200/**`, for trying it locally.
+
+   The sign-in email sends you back here. Leave the email templates as they are: without your own SMTP server Supabase locks them, and FORGE works with the default link email.
 5. **Project Settings → API Keys**: copy the **Project URL** (`https://xxxx.supabase.co`) and the **Publishable key** (`sb_publishable_...`). The legacy `anon` key (`eyJ...`) also works.
 
    Both are meant to be public. Row Level Security in `schema.sql` makes every row readable only by its owner.
@@ -39,8 +40,11 @@ On the PC, then again on the phone (Samsung Internet or Chrome):
 
 1. Open the app → **More** → **Cloud sync**.
 2. Paste the Project URL and the key → **Save connection**.
-3. Enter your email → **Email me a code** → type the 6-digit code from the email → **Sign in**.
-4. On the phone, use the browser menu → **Add to Home screen**. FORGE then runs full-screen like an app.
+3. Enter your email → **Email me a sign-in link**. Use the same email as your Supabase account (see "Login emails" below).
+4. Open the **Sign in** link from that email **on the same device, in the same browser**. FORGE opens signed in and syncs.
+   - On the phone, the mail app may open links in a different browser. Then long-press **Sign in** → **Copy link address** → paste it into the address bar of the browser where FORGE lives.
+   - The link works once and expires after about an hour. Requested on the PC, opened on the phone does not work: send one from each device.
+5. On the phone, use the browser menu → **Add to Home screen**. FORGE then runs full-screen like an app.
 
 When both devices are signed in, lock the door:
 - Supabase → **Authentication → Sign In / Providers** → turn off **Allow new users to sign up**.
@@ -50,7 +54,8 @@ When both devices are signed in, lock the door:
 
 - **Pause rule.** Free projects pause after 7 days without any activity. Opening FORGE every few days keeps it awake. If it ever pauses: Supabase dashboard → **Restore project**. Your data is kept.
 - **Backups.** The free tier has no backups. Once a month: **More** → **Backup (.json)**, and drop the file in OneDrive.
-- **Login emails.** The built-in sender allows only a few emails per hour. You log in once per device, so this does not matter.
+- **Login emails.** Supabase's built-in sender only mails the addresses of your Supabase team, and only about 2 emails per hour. So sign in with the email you used for Supabase, and wait a bit if it says the rate limit is exceeded. You log in once per device, so this rarely matters.
+- **Optional: own email sender.** A free SMTP account (for example Brevo or Resend) under **Authentication → Emails → SMTP Settings** removes these limits and unlocks the templates. Add `<p>Your FORGE code: <b>{{ .Token }}</b></p>` to **Magic Link** and **Confirm signup**, and FORGE also accepts that 6-digit code.
 - **Offline.** Everything works offline, including workouts in the gym basement. Changes sync when the connection is back.
 
 ## Getting your data in
