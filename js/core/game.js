@@ -110,7 +110,11 @@ function pickQuests(wk, available, low) {
 export function computeGame(records, settings, today = isoDate()) {
   const empty = { ready: false };
   if (!settings?.startDate) return empty;
-  const recs = live(records);
+  // XP, PRs, quests and achievements only count from the run's first Monday: a restart is a clean slate.
+  // History before it still feeds the weight trend, the energy engine and body composition.
+  const all = live(records);
+  const since = weekStart(settings, 0);
+  const recs = all.filter(r => r.date >= since);
   const nowWeek = Math.min(weekIndex(settings, today), TOTAL_WEEKS - 1);
   if (nowWeek < 0) return { ...empty, notStarted: true, startsIn: daysBetween(today, settings.startDate) };
 
@@ -123,9 +127,11 @@ export function computeGame(records, settings, today = isoDate()) {
   for (const w of workouts) { if (!byDate.has(w.date)) byDate.set(w.date, []); byDate.get(w.date).push(w); }
   const daily = perDay(recs, 'daily'), food = perDay(recs, 'nutrition'), sleep = perDay(recs, 'sleep');
   const weighDates = new Set(recs.filter(r => (r.type === 'body' || r.type === 'scan') && r.data?.weightKg).map(r => r.date));
-  const trend = weightTrend(weightSeries(recs));
+  const trend = weightTrend(weightSeries(all));
+  // Which data sources exist at all (history included), so quests and missions do not vanish after a restart.
+  const has = (t) => all.some(r => r.type === t);
   const available = {
-    daily: daily.size > 0, nutrition: food.size > 0, sleep: sleep.size > 0,
+    daily: has('daily'), nutrition: has('nutrition'), sleep: has('sleep'),
     workouts: workouts.some(w => w.source === 'app' && w.data.exercises?.length),
   };
 
@@ -167,7 +173,7 @@ export function computeGame(records, settings, today = isoDate()) {
     const paused = pState === 'paused' || grace;
     const doneDates = new Map(); // sessionKey -> date
     let weekDaysWon = 0;
-    const en = energy(recs, settings, addDays(plan.start, -1), { trend, dietBreak: plan.isDietBreak });
+    const en = energy(all, settings, addDays(plan.start, -1), { trend, dietBreak: plan.isDietBreak });
     const slots = plan.sessions.filter(s => s.kind === 'strength' && !s.optional);
     const cardioSlots = plan.sessions.filter(s => s.kind === 'cardio');
     const done = new Map(); // sessionKey -> workout id
@@ -296,7 +302,7 @@ export function computeGame(records, settings, today = isoDate()) {
   const totalSessions = weeks.reduce((a, w) => a + w.done.length, 0) + appStrength.filter(w => w.data.plan?.sessionKey === 'BONUS').length;
   const sc = scanList(recs);
   const tr = trend.length ? trend[trend.length - 1].trend : null;
-  const bf = latestBodyFat(recs);
+  const bf = latestBodyFat(all);
   const stepDays = [...daily.values()].filter(r => r.data.steps >= (settings.stepGoal || 10000)).length;
   const maxSteps = Math.max(0, ...[...daily.values()].map(r => r.data.steps || 0));
   const proteinDays = weeks.reduce((a, w) => a + w.ctx.proteinDays, 0);
@@ -366,7 +372,7 @@ export function computeGame(records, settings, today = isoDate()) {
   const curSeason = seasons[clamp(Math.floor(nowWeek / SEASON_WEEKS), 0, SEASONS - 1)];
 
   // ---------------- character stats (0-100), dulled by rust
-  const stats = characterStats({ recs, settings, today, workouts, weeks, bf, trend, daily, sleep, rust });
+  const stats = characterStats({ recs: all, settings, today, workouts, weeks, bf, trend, daily, sleep, rust });
 
   const unlockedAccents = Object.entries(ACCENTS).filter(([, a]) => lvl.level >= a.unlock).map(([k]) => k);
 

@@ -80,6 +80,12 @@ export function render(c) {
       </form>
     </div>
 
+    <div class="card" id="restart">
+      <div class="row" style="gap:10px"><span class="ico-box">${icon('refresh')}</span><div><div class="up">Fresh start</div><h3>Restart the run from today</h3></div></div>
+      <p class="small muted" style="margin:8px 0 0">Season 1, day 1. XP, level, streak, rust, shame cards and bosses start from zero. Your weights, workouts and imports stay and keep feeding the weight trend.</p>
+      <button class="btn block" id="restart-btn" type="button" style="margin-top:12px">${icon('flame')} Restart from today</button>
+    </div>
+
     <div class="card">
       <h3>Your data</h3>
       <div class="scroll-x" style="margin-top:8px"><table class="t"><tr><th>Type</th><th>Source</th><th>Records</th><th></th></tr>
@@ -144,6 +150,7 @@ export function mount(root, c) {
     if (startDate && startDate < today && !c.s.trackingFrom && startDate !== c.s.startDate) {
       patch.trackingFrom = c.s.startDate && c.s.startDate <= today ? c.s.startDate : today;
     }
+    if (startDate && startDate >= today) patch.trackingFrom = null; // a start from today on needs no grace weeks
     for (const k of ['heightCm', 'birthYear', 'startWeightKg', 'goalWeightKg', 'kbKg', 'homeWeeks', 'stepGoal', 'proteinPerKgGoal', 'maxLossPctPerWeek']) { const n = num(f[k]); patch[k] = n; }
     if (!patch.goalWeightKg) patch.goalWeightKg = defaultGoalWeight({ ...c.s, ...patch });
     if (patch.maxLossPctPerWeek) patch.maxLossPctPerWeek = Math.min(1.5, Math.max(0.2, patch.maxLossPctPerWeek));
@@ -164,6 +171,29 @@ export function mount(root, c) {
     const blob = new Blob([db.exportJson()], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `forge-backup-${isoDate()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  root.querySelector('#restart-btn').addEventListener('click', () => {
+    const today = isoDate();
+    const start = mondayOf(today);
+    const near = weightNear(c.recs, today, 7);
+    const kg = near ? Math.round(near.kg * 10) / 10 : c.s.startWeightKg;
+    sheet(`<h2>Restart the run?</h2>
+      <p class="muted small">Season 1 starts <b style="color:var(--text)">${fmtDate(start, { weekday: 'long', day: 'numeric', month: 'long' })}</b>${start < today ? ' (this week counts as a grace week)' : ''}. All XP, levels, streaks, rust, shame cards, season tiers and bosses reset to zero. No data is deleted, and your real rewards stay.</p>
+      <form class="stack" id="restart-form" style="margin-top:12px">
+        <label class="field">Start weight (kg)${near ? ` <span class="dim small">from your weigh-in on ${fmtDate(near.date, { day: 'numeric', month: 'short' })}</span>` : ''}<input name="kg" type="number" step="0.1" inputmode="decimal" min="40" max="300" value="${esc(kg ?? '')}" required></label>
+        <div class="row wrap"><button class="btn primary">${icon('flame')} Restart from today</button><button class="btn" type="button" data-close>Cancel</button></div>
+      </form>`, (el, close) => {
+      el.querySelector('#restart-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const w = num(formData(e.target).kg);
+        if (!w) { toast('Start weight is needed', 'err'); return; }
+        close();
+        await db.saveSettings({ startDate: start, trackingFrom: start < today ? today : null, pausedWeeks: [], startWeightKg: w, rulesV2: true });
+        localStorage.removeItem('forge.recap');
+        toast(`${icon('flame')} Day 1. The forge is lit.`);
+        c.go('today');
+      });
+    });
   });
   root.querySelector('#wipe').addEventListener('click', () => sheet(`<h2>Wipe this device?</h2><p class="muted small">Removes all FORGE data from this browser only. Data in your Supabase project stays and comes back when you sign in again. Make a backup first if sync is off.</p>
     <div class="row" style="margin-top:14px"><button class="btn danger" data-yes>Wipe</button><button class="btn" data-close>Cancel</button></div>`, (el, close) => {

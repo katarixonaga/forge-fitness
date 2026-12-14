@@ -165,7 +165,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--a1); box-shadow:
 .bar.good > i { background: var(--good); }
 .bar.hp > i { background: linear-gradient(90deg, #ff5c6c, #ff9a5c); }
 .bar.thin { height: 6px; }
-.ring { position: relative; display: grid; place-items: center; }
+.ring { position: relative; display: grid; place-items: center; flex: none; }
 .ring svg { transform: rotate(-90deg); }
 .ring .c { position: absolute; text-align: center; line-height: 1.1; }
 
@@ -470,3 +470,5 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
 }
 .g-sec .linkbtn, .g-steps .linkbtn, .g-meta .linkbtn, .g-safety .linkbtn { display: inline; }
 @media (max-width: 479px) { .grid.g2:has(> .g-sec) { grid-template-columns: 1fr; } }
+.hero .row.between > .stack { min-width: 0; }
+.hero .big { overflow-wrap: anywhere; }

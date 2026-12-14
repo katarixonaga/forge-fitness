@@ -291,3 +291,16 @@ test('DISC ignores grace and paused weeks', () => {
   const disc = g.stats.list.find(x => x.key === 'DISC');
   assert.equal(disc.raw ?? disc.value, 100);
 });
+
+test('restart: nothing before the start date earns XP, PRs or achievements', () => {
+  const before = [...week(-3), ...week(-2), ...week(-1), rec('daily', mon(-1), { steps: 16000 })];
+  const fresh = computeGame([], S, mon(0));
+  const g = computeGame(before, S, mon(0));
+  assert.equal(g.totalXp, fresh.totalXp);
+  assert.equal(g.events.length, 0);
+  assert.equal(g.achievements.filter(a => a.unlocked).length, 0);
+  assert.equal(g.streak, 0);
+  // the weight trend still uses the history
+  const w = computeGame([rec('body', mon(-2), { weightKg: 99, time: '07:00' }), rec('body', mon(0), { weightKg: 98, time: '07:00' })], S, mon(0));
+  assert.ok(w.bosses.length > 0);
+});

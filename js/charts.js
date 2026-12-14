@@ -55,7 +55,8 @@ export function lineChart(el, opts) {
     for (const h of opts.hlines || []) {
       if (!Number.isFinite(h.y)) continue;
       s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(h.y)}" y2="${y(h.y)}" stroke="${h.color || 'var(--good)'}" stroke-dasharray="5 5" stroke-width="1.3"/>`;
-      s += `<text x="${W - m.r}" y="${y(h.y) - 5}" text-anchor="end" style="fill:${h.color || 'var(--good)'}">${esc(h.label || '')}</text>`;
+      // Label on the left: the projection line always meets the goal on the right edge.
+      s += `<text x="${m.l + 6}" y="${y(h.y) - 6}" text-anchor="start" style="fill:${h.color || 'var(--good)'};paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round">${esc(h.label || '')}</text>`;
     }
     for (const se of opts.series) {
       const pts = se.points.filter(p => Number.isFinite(p.y) && p.date >= from && p.date <= to);
@@ -112,6 +113,8 @@ export function barChart(el, { points, goal, color = 'var(--a1)', height = 150, 
     const raw = Math.max(goal || 0, ...points.map(p => p.y || 0)) * 1.1 || 1;
     const step = niceStep(raw / 3), hi = step * Math.ceil(raw / step);
     const bw = (W - m.l - m.r) / points.length;
+    // As many date labels as fit without touching (about 52 px each, 22 px for weekday letters).
+    const every = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor((W - m.l - m.r) / (points.length <= 14 ? 22 : 52)))));
     let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label || 'bars')}"><g class="grid">`;
     for (let i = 0; i <= Math.round(hi / step); i++) { const v = step * i, yy = m.t + (1 - v / hi) * (H - m.t - m.b); s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}"/><text x="${m.l - 6}" y="${yy + 4}" text-anchor="end">${v >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v)}</text>`; }
     s += '</g>';
@@ -119,7 +122,7 @@ export function barChart(el, { points, goal, color = 'var(--a1)', height = 150, 
       const h = ((p.y || 0) / hi) * (H - m.t - m.b);
       const ok = isGood ? isGood(p.y) : goal && p.y >= goal;
       s += `<rect x="${m.l + i * bw + bw * 0.15}" y="${H - m.b - h}" width="${bw * 0.7}" height="${Math.max(0, h)}" rx="${Math.min(4, bw * 0.3)}" fill="${ok ? 'var(--good)' : color}" opacity="${ok ? .95 : .7}"><title>${esc(fmtDate(p.date))}: ${yFmt(p.y || 0)}</title></rect>`;
-      if (points.length <= 14 || i % Math.ceil(points.length / 7) === 0) s += `<text x="${m.l + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${fmtDate(p.date, points.length <= 14 ? { weekday: 'narrow' } : { day: 'numeric', month: 'short' })}</text>`;
+      if ((points.length - 1 - i) % every === 0) s += `<text x="${m.l + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${fmtDate(p.date, points.length <= 14 ? { weekday: 'narrow' } : { day: 'numeric', month: 'short' })}</text>`;
     });
     if (goal) { const yy = m.t + (1 - goal / hi) * (H - m.t - m.b); s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="var(--good)" stroke-dasharray="4 4"/>`; }
     el.innerHTML = s + '</svg>';

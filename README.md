@@ -45,6 +45,7 @@ It works on phone and desktop, offline, and installs as an app.
   - **Shame cards**: an unshielded missed week stays on Today until a perfect week redeems it.
   - **Comeback quest** after every missed week, and boss **armor plates** that only completed sessions break.
   - **Pause weeks** for sickness or holidays: 2 per season, no obligations.
+- **Restart any time.** More → Restart from today: Season 1, day 1, with XP, level, streak, rust and bosses back to zero. No data is deleted; earlier records keep feeding the weight trend but earn nothing.
 - **Any start date.** Pick a date in the past and import your history. Weeks before you started using FORGE are grace weeks: they earn XP from imported data but are never punished.
 - **Imports, parsed in the browser.** Nothing is uploaded anywhere except your own Supabase project.
   - Samsung Health personal-data export (zip or folder).
