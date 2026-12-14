@@ -16,11 +16,12 @@ import * as Workout from './views/workout.js';
 import * as Progress from './views/progress.js';
 import * as Season from './views/season.js';
 import * as More from './views/more.js';
+import * as Food from './views/food.js';
 import * as Onboard from './views/onboard.js';
 
-const ROUTES = { today: Today, train: Train, workout: Workout, progress: Progress, season: Season, more: More, onboard: Onboard };
+const ROUTES = { today: Today, train: Train, workout: Workout, progress: Progress, season: Season, food: Food, more: More, onboard: Onboard };
 const NAV = [
-  ['today', 'Today', 'today'], ['train', 'Train', 'dumbbell'], ['progress', 'Progress', 'chart'], ['season', 'Season', 'trophy'], ['more', 'More', 'more'],
+  ['today', 'Today', 'today'], ['train', 'Train', 'dumbbell'], ['food', 'Food', 'food'], ['progress', 'Progress', 'chart'], ['season', 'Season', 'trophy'], ['more', 'More', 'more'],
 ];
 
 let memo = null;

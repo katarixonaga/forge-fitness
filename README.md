@@ -46,6 +46,7 @@ It works on phone and desktop, offline, and installs as an app.
   - **Comeback quest** after every missed week, and boss **armor plates** that only completed sessions break.
   - **Pause weeks** for sickness or holidays: 2 per season, no obligations.
 - **Restart any time.** More → Restart from today: Season 1, day 1, with XP, level, streak, rust and bosses back to zero. No data is deleted; earlier records keep feeding the weight trend but earn nothing.
+- **Food plan.** The Food tab runs one cook-once-eat-twice week (16:00 to 21:00 window) for four weeks from the start date you pick: today's meals, recipes, a weekly shopping list you tick off in the store, and a one-tap "ate the plan" log. Long-lasting packs only reappear on the list when they run out.
 - **Any start date.** Pick a date in the past and import your history. Weeks before you started using FORGE are grace weeks: they earn XP from imported data but are never punished.
 - **Imports, parsed in the browser.** Nothing is uploaded anywhere except your own Supabase project.
   - Samsung Health personal-data export (zip or folder).

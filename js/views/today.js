@@ -9,6 +9,7 @@ import { RUST_LINES, COMEBACK_LINES, SHAME_LINES, DAY_WON_LINES } from '../core/
 import { thumb } from '../exercise.js';
 import * as A from '../actions.js';
 import * as db from '../core/db.js';
+import { todayMealCard } from './food.js';
 
 const pick = (list, seed) => list[hashStr(String(seed)) % list.length];
 
@@ -118,6 +119,7 @@ export function render(c) {
         </div>
 
         <div class="card tight"><div class="small muted">${icon('info')} ${esc(rc.msg)}</div></div>
+        ${todayMealCard(c)}
 
         ${boss ? bossCard(boss) : ''}
         ${rewardCard(g)}
