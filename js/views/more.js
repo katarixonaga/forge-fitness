@@ -74,14 +74,14 @@ export function render(c) {
           <label class="field">Protein g per kg goal<input name="proteinPerKgGoal" type="number" step="0.1" min="1.2" max="3" value="${esc(s.proteinPerKgGoal)}"></label>
           <label class="field">Max loss % per week<input name="maxLossPctPerWeek" type="number" step="0.1" min="0.2" max="1.5" value="${esc(s.maxLossPctPerWeek)}"></label>
         </div>
-        <label class="check"><input type="checkbox" name="hardMode" ${s.hardMode !== false ? 'checked' : ''}> <span><b>Hard mode</b> <span class="small muted">· a missed planned session costs ${-XP.missedSession} season XP, a zero week ${-XP.zeroWeek} more. Your level never drops.</span></span></label>
+        <label class="check"><input type="checkbox" name="hardMode" ${s.hardMode !== false ? 'checked' : ''}> <span><b>Hard mode</b> <span class="small muted">A missed planned session costs ${-XP.missedSession} season XP, a zero week ${-XP.zeroWeek} more. Your level never drops.</span></span></label>
         ${s.trackingFrom ? `<p class="small dim" style="margin:0">${icon('info')} Weeks before ${fmtDate(s.trackingFrom, { day: 'numeric', month: 'short', year: 'numeric' })} are grace weeks: they earn XP from imported data, never penalties.</p>` : ''}
         <button class="btn primary">${icon('check')} Save profile</button>
       </form>
     </div>
 
     <div class="card" id="restart">
-      <div class="row" style="gap:10px"><span class="ico-box">${icon('refresh')}</span><div><div class="up">Fresh start</div><h3>Restart the run from today</h3></div></div>
+      <div class="row" style="gap:10px"><span class="ico-box">${icon('refresh')}</span><div><h3>Fresh start</h3><div class="meta">Restart the run from today</div></div></div>
       <p class="small muted" style="margin:8px 0 0">Season 1, day 1. XP, level, streak, rust, shame cards and bosses start from zero. Your weights, workouts and imports stay and keep feeding the weight trend.</p>
       <button class="btn block" id="restart-btn" type="button" style="margin-top:12px">${icon('flame')} Restart from today</button>
     </div>

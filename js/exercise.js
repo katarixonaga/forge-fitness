@@ -34,7 +34,7 @@ function historyFor(c, exId) {
     if (!e) continue;
     const sets = (e.sets || []).filter(s => s.done !== false);
     if (!sets.length) continue;
-    const txt = sets.map(s => ex.kind === 'time' ? `${s.secs}s` : `${s.reps}${s.kg ? '×' + fmtNum(s.kg, s.kg % 1 ? 1 : 0) : ''}`).join(' · ');
+    const txt = sets.map(s => ex.kind === 'time' ? `${s.secs}s` : `${s.reps}${s.kg ? '×' + fmtNum(s.kg, s.kg % 1 ? 1 : 0) : ''}`).join(', ');
     rows.push({ date: w.date, txt });
   }
   return rows.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
@@ -57,8 +57,8 @@ export function exerciseSheet(c, exId) {
     <div class="g-top">
       <div class="g-fig" data-fig="${exId}"></div>
       <div class="g-meta">
-        <div class="up">${equip} · ${esc(ex.group)}${ex.uni ? ' · per side' : ''}</div>
         <h2>${esc(ex.name)}</h2>
+        <div class="meta">${equip}, ${esc(ex.group)}${ex.uni ? ', per side' : ''}</div>
         ${g ? `<p class="muted small" style="margin:6px 0 0">${linkify(g.summary)}</p>` : ''}
         ${g ? `<div class="row wrap" style="margin-top:10px;gap:6px">${chips(g.primary, 'accent')}${chips(g.secondary || [], '')}</div>` : ''}
         ${pr ? `<div class="g-pr">${icon('bolt')} Your best: <b>${ex.equip === 'gym' ? fmtNum(pr, 1) + ' kg e1RM' : fmtNum(pr) + (ex.kind === 'time' ? ' s' : ' reps')}</b></div>` : ''}

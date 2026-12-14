@@ -62,9 +62,20 @@ export function icon(name, cls = '') {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.info}</svg>`;
 }
 
-export function ring(pct, size = 64, stroke = 7, inner = '', color = 'url(#ringgrad)') {
+// Heat scale (same stops as --heat in styles.css): the colour steel glows at a given fill.
+const HEAT = [[0, [92, 26, 14]], [.22, [168, 48, 26]], [.45, [229, 83, 31]], [.65, [255, 138, 42]], [.84, [255, 201, 92]], [1, [255, 240, 200]]];
+export function heatAt(p) {
+  const x = Math.max(0, Math.min(1, p || 0));
+  let i = 1; while (i < HEAT.length - 1 && HEAT[i][0] < x) i++;
+  const [p0, c0] = HEAT[i - 1], [p1, c1] = HEAT[i], t = (x - p0) / (p1 - p0 || 1);
+  return `rgb(${c0.map((v, k) => Math.round(v + (c1[k] - v) * t)).join(',')})`;
+}
+
+export function ring(pct, size = 64, stroke = 7, inner = '', color = null) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(1, pct || 0));
+  // Rings read the heat scale too, never darker than a working ember so a near-empty ring stays visible.
+  color = color || heatAt(.3 + p * .7);
   return `<div class="ring" style="width:${size}px;height:${size}px">
     <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${stroke}"/>
@@ -74,7 +85,7 @@ export function ring(pct, size = 64, stroke = 7, inner = '', color = 'url(#ringg
 }
 
 export function bar(pct, cls = '') {
-  return `<div class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, (pct || 0) * 100)).toFixed(1)}%"></i></div>`;
+  return `<div class="bar ${cls}" style="--p:${Math.max(0, Math.min(1, pct || 0)).toFixed(3)}"><i></i></div>`;
 }
 
 let toastBox = null;
@@ -117,7 +128,6 @@ export function formData(el) {
 /** Gradient defs used by rings and charts, injected once. */
 export function svgDefs() {
   return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    <linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a1)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient>
     <linearGradient id="areagrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--a1)" stop-opacity=".28"/><stop offset="1" stop-color="var(--a1)" stop-opacity="0"/></linearGradient>
   </defs></svg>`;
 }

@@ -152,7 +152,7 @@ export function computeGame(records, settings, today = isoDate()) {
       if (prev == null || v > prev) best.set(ex.exId, v);
     }
   }
-  for (const p of prs) add(p.date, XP.pr, `PR · ${p.name}`, 'pr');
+  for (const p of prs) add(p.date, XP.pr, `PR: ${p.name}`, 'pr');
 
   // ---------------- weeks
   const hard = settings.hardMode !== false;
@@ -234,7 +234,7 @@ export function computeGame(records, settings, today = isoDate()) {
     const quests = pickQuests(wk, available, plan.lowPower).map(q => {
       const target = q.target(ctx), value = Math.min(q.value(ctx) || 0, target);
       const qd = value >= target;
-      if (qd) add(endDate, XP.quest, `Quest · ${q.text(ctx)}`, 'quest');
+      if (qd) add(endDate, XP.quest, `Quest: ${q.text(ctx)}`, 'quest');
       return { id: q.id, text: q.text(ctx), target, value, done: qd };
     });
 
@@ -246,7 +246,7 @@ export function computeGame(records, settings, today = isoDate()) {
       const target = slots.length, value = Math.min(done.size, target);
       comebackDone = target > 0 && value >= target;
       const text = 'Comeback: finish every planned session this week';
-      if (comebackDone) add(endDate, XP.comeback, `Quest · ${text}`, 'quest');
+      if (comebackDone) add(endDate, XP.comeback, `Quest: ${text}`, 'quest');
       quests.push({ id: 'comeback', text, target, value, done: comebackDone });
     }
 
@@ -280,7 +280,7 @@ export function computeGame(records, settings, today = isoDate()) {
     // Shame: a perfect week redeems the oldest open card; an unshielded missed week opens one.
     if (perfect) {
       const open = shame.find(s => s.redeemedBy == null && s.w < w);
-      if (open) { open.redeemedBy = w; add(endDate, XP.redemption, `Redemption · week ${open.w + 1}`, 'redeem'); }
+      if (open) { open.redeemedBy = w; add(endDate, XP.redemption, `Redemption, week ${open.w + 1}`, 'redeem'); }
     }
     if (status === 'missed') shame.push({ w, wk, start: plan.start, missed, planned: slots.length, penaltyXp, redeemedBy: null });
 
@@ -352,7 +352,7 @@ export function computeGame(records, settings, today = isoDate()) {
 
   // ---------------- bosses (armor needs the finished weeks; claims pay XP)
   const bosses = bossList(settings, trend, sc, bf, weeks, today);
-  for (const b of bosses) if (b.defeated && b.date) add(b.date, XP.boss, `Boss defeated · ${b.name}`, 'boss');
+  for (const b of bosses) if (b.defeated && b.date) add(b.date, XP.boss, `Boss defeated: ${b.name}`, 'boss');
 
   // ---------------- totals, seasons, level
   // Lifetime XP and level ignore penalties (the level never drops); seasons include them, floored at 0.

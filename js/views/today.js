@@ -34,8 +34,8 @@ export function render(c) {
   const rust = g.rust || { value: 0, level: 'clean' };
   const openShame = (g.shame || []).filter(s => s.redeemedBy == null);
   const paused = wk.paused;
-  const phaseLabel = plan.phase === 'home' ? `Home phase · week ${plan.week + 1} of ${Number(c.s.homeWeeks)}`
-    : plan.phase === 'calibration' ? 'Gym calibration week' : `Gym · ${plan.style === 'str' ? 'strength block' : 'hypertrophy block'}`;
+  const phaseLabel = plan.phase === 'home' ? `Home phase, week ${plan.week + 1} of ${Number(c.s.homeWeeks)}`
+    : plan.phase === 'calibration' ? 'Gym calibration week' : `Gym, ${plan.style === 'str' ? 'strength block' : 'hypertrophy block'}`;
   const tag = paused ? `<span class="chip">${icon('pause')}Paused week</span>`
     : plan.isDietBreak ? `<span class="chip good">${icon('leaf')}Diet break + deload</span>`
     : plan.isLight ? '<span class="chip">Lighter week</span>' : plan.lowPower ? `<span class="chip warn">${icon('leaf')}Low-power week</span>` : '';
@@ -45,8 +45,8 @@ export function render(c) {
     <section class="hero ${rust.level !== 'clean' ? 'rusty r-' + rust.level : ''}">
       <div class="row between" style="align-items:flex-start">
         <div class="stack" style="gap:6px;min-width:0">
-          <div class="kicker">Season ${plan.season + 1} · ${esc(g.curSeason.name)} · week ${plan.seasonWeek + 1}/${SEASON_WEEKS}</div>
-          <div class="big">Day ${dayNo}<span class="dim" style="font-size:18px;font-weight:650"> / ${TOTAL_WEEKS * 7}</span></div>
+          <div class="big">Day ${dayNo}<span class="dim" style="font-size:18px;font-weight:650"> of ${TOTAL_WEEKS * 7}</span></div>
+          <div class="kicker">Season ${plan.season + 1}, ${esc(g.curSeason.name)}, week ${plan.seasonWeek + 1} of ${SEASON_WEEKS}</div>
           <div class="muted small">${phaseLabel}</div>
           <div class="row wrap" style="margin-top:4px;gap:6px">${tag}
             <span class="chip">${icon('flame')}${g.streak}-week streak</span>
@@ -69,7 +69,7 @@ export function render(c) {
         ${paused ? `<div class="card"><div class="row"><span class="ico-box">${icon('pause')}</span><div class="grow"><h3>This week is paused</h3><div class="small muted">No rust, no penalty, streak frozen. Rest, get well, come back Monday. Anything you still do counts.</div></div></div></div>`
         : next ? `
         <a class="card glow next-card" href="#/workout/${next.key}">
-          <div class="row between"><div class="up">Next up</div><span class="small dim">~${estMinutes(next)} min · ${next.items.length} exercises</span></div>
+          <div class="row between"><h3>Next session</h3><span class="small dim">about ${estMinutes(next)} min, ${next.items.length} exercises</span></div>
           <div class="row between" style="margin-top:6px;align-items:flex-end">
             <div style="min-width:0"><h2 style="font-size:22px">${esc(next.title)}</h2><div class="muted small">${esc(next.sub)}</div></div>
             <span class="btn primary">${icon('play')} Start</span>
@@ -113,9 +113,9 @@ export function render(c) {
           <div class="kpi"><div class="l">Trend weight</div><div class="v">${trendNow ? fmtNum(trendNow.trend, 1) : '-'}<small>kg</small></div>
             <div class="d ${rc.status === 'on' ? 'good' : rc.status === 'fast' ? 'bad' : rc.status === 'unknown' ? '' : 'warn'}">${rc.rate != null ? `${rc.rate <= 0 ? '' : '+'}${fmtNum(rc.rate, 2)} kg/wk` : 'needs 2 wks'}</div></div>
           <div class="kpi"><div class="l">Eat today</div><div class="v">${en ? fmtNum(en.targetKcal) : '-'}<small>kcal</small></div>
-            <div class="d">${en ? `${en.proteinG} g protein${food ? ` · <span class="${Math.abs(food.kcal - en.targetKcal) <= en.targetKcal * .1 ? 'good' : 'warn'}">${fmtNum(food.kcal)} logged</span>` : ''}` : 'weigh in first'}</div></div>
+            <div class="d">${en ? `${en.proteinG} g protein${food ? `, <span class="${Math.abs(food.kcal - en.targetKcal) <= en.targetKcal * .1 ? 'good' : 'warn'}">${fmtNum(food.kcal)} logged</span>` : ''}` : 'weigh in first'}</div></div>
           <div class="kpi"><div class="l">Steps</div><div class="v">${steps != null ? fmtNum(steps) : '-'}</div><div class="d">goal ${fmtNum(plan.stepGoal)}</div></div>
-          <a class="kpi" href="#/season" style="text-decoration:none;color:inherit"><div class="l">Season tier</div><div class="v">${g.curSeason.tier}<small>/30</small></div><div class="d">${fmtNum(g.curSeason.into)} / 750 XP${g.curSeason.penaltyXp ? ` · <span class="bad">${fmtNum(g.curSeason.penaltyXp)}</span>` : ''}</div></a>
+          <a class="kpi" href="#/season" style="text-decoration:none;color:inherit"><div class="l">Season tier</div><div class="v">${g.curSeason.tier}<small>/30</small></div><div class="d">${fmtNum(g.curSeason.into)} / 750 XP${g.curSeason.penaltyXp ? `, <span class="bad">${fmtNum(g.curSeason.penaltyXp)}</span>` : ''}</div></a>
         </div>
 
         <div class="card tight"><div class="small muted">${icon('info')} ${esc(rc.msg)}</div></div>
@@ -150,7 +150,7 @@ function missionCard(g, c, next) {
   const ic = { weigh: 'scale', food: 'food', protein: 'egg', steps: 'foot', train: 'dumbbell' };
   return `<div class="card mission ${t.won ? 'won' : ''}">
     <div class="row between">
-      <div><div class="up">Today's mission</div><h3 style="margin-top:2px">${t.won ? 'Day won' : `${doneN} of ${need.length} done`}</h3></div>
+      <div><h3>Today's mission</h3><div class="meta">${t.won ? 'Day won' : `${doneN} of ${need.length} done`}</div></div>
       ${ring(need.length ? doneN / need.length : 1, 52, 6, t.won ? icon('check', 'good') : `<b style="font-size:13px">${doneN}/${need.length}</b>`)}
     </div>
     ${t.won ? `<div class="won-line">${icon('star')} ${esc(pick(DAY_WON_LINES, c.today))} <b class="grad-text">+${XP.dayWon} XP</b></div>` : `<div class="small dim" style="margin-top:4px">Do the basics, win the day: +${XP.dayWon} XP.</div>`}
@@ -167,7 +167,7 @@ function missionCard(g, c, next) {
 function shameCard(g, open) {
   const total = open.reduce((a, s) => a + (s.penaltyXp || 0), 0);
   return `<div class="card shame">
-    <div class="row between"><div class="row" style="gap:10px">${icon('skull')}<div><div class="up" style="color:inherit">Missed week${open.length > 1 ? 's' : ''} on record</div><h3>${open.length} open · ${g.hardMode && total ? `${fmtNum(total)} season XP` : 'no XP lost (hard mode off)'}</h3></div></div></div>
+    <div class="row between"><div class="row" style="gap:10px">${icon('skull')}<div><h3>${open.length} missed week${open.length > 1 ? 's' : ''} on record</h3><div class="meta" style="color:inherit">${g.hardMode && total ? `${fmtNum(total)} season XP lost` : 'No XP lost (hard mode off)'}</div></div></div></div>
     <div class="shame-list">${open.slice(-4).reverse().map(s => `<div class="shame-row"><b>Week ${s.w + 1}</b><span>${s.planned - s.missed} of ${s.planned} sessions</span><span class="num">${s.penaltyXp ? fmtNum(s.penaltyXp) + ' XP' : ''}</span></div>`).join('')}</div>
     <p class="small" style="margin:8px 0 0">${esc(pick(SHAME_LINES, open[open.length - 1].wk))}</p>
     <div class="tiny" style="margin-top:6px;opacity:.85">Each perfect week (every strength session plus the zone-2 walks) covers the oldest card and pays +${XP.redemption} XP.</div>
@@ -177,7 +177,7 @@ function shameCard(g, open) {
 function comebackCard(wk, slots, today) {
   const done = wk.done.length;
   return `<div class="card comeback">
-    <div class="row between"><div class="row" style="gap:10px">${icon('flame')}<div><div class="up" style="color:inherit">Comeback week</div><h3>Finish all ${slots.length} sessions: +${XP.comeback} XP, rust -${RUST.comeback}</h3></div></div><b class="num">${done}/${slots.length}</b></div>
+    <div class="row between"><div class="row" style="gap:10px">${icon('flame')}<div><h3>Comeback week</h3><div class="meta" style="color:inherit">Finish all ${slots.length} sessions: +${XP.comeback} XP, rust -${RUST.comeback}</div></div></div><b class="num">${done}/${slots.length}</b></div>
     <div style="margin-top:10px">${bar(done / (slots.length || 1), 'thin')}</div>
     <p class="small" style="margin:8px 0 0">${esc(pick(COMEBACK_LINES, wk.wk))}</p>
   </div>`;
@@ -185,7 +185,7 @@ function comebackCard(wk, slots, today) {
 
 function rustCard(rust, today) {
   return `<div class="card rust-card r-${rust.level}">
-    <div class="row between"><div class="row" style="gap:10px"><span class="ico-box">${icon('rust')}</span><div><div class="up">Rust · ${rust.level}</div><h3>Your stats are down ${Math.round(rust.value / RUST.statDivisor * 100)} %</h3></div></div><b class="num" style="font-size:22px">${rust.value}</b></div>
+    <div class="row between"><div class="row" style="gap:10px"><span class="ico-box">${icon('rust')}</span><div><h3>Your stats are down ${Math.round(rust.value / RUST.statDivisor * 100)} %</h3><div class="meta">Rust level: ${rust.level}</div></div></div><b class="num" style="font-size:22px">${rust.value}</b></div>
     <div style="margin-top:10px">${bar(rust.value / RUST.max, 'rust thin')}</div>
     <p class="small muted" style="margin:8px 0 0">${esc(pick(RUST_LINES, today))}</p>
     <div class="tiny dim" style="margin-top:4px">Each planned session scrapes off ${RUST.session}, a zone-2 walk ${RUST.cardio}, a perfect week ${RUST.perfect} more. Each missed session adds ${RUST.miss}.</div>
@@ -195,7 +195,7 @@ function rustCard(rust, today) {
 function bossCard(boss) {
   const armor = boss.armor || 0;
   return `<a class="card boss-card ${boss.staggered ? 'staggered' : ''}" href="#/season">
-    <div class="row between"><div class="up">${boss.staggered ? 'Boss staggered' : 'Boss fight'}</div><span class="chip bad">${icon('sword')} ${fmtNum(boss.hp, 1)} kg HP</span></div>
+    <div class="row between"><h3>${boss.staggered ? 'Boss staggered' : 'Boss fight'}</h3><span class="chip bad">${icon('sword')} ${fmtNum(boss.hp, 1)} kg HP</span></div>
     <h2 style="margin:6px 0 10px">${esc(boss.name)}</h2>
     ${bar(boss.maxHp ? boss.hp / boss.maxHp : 1, 'hp')}
     ${armor ? `<div class="plates" title="Armor plates">${[...Array(Math.min(armor, 12))].map(() => `<i>${icon('shield')}</i>`).join('')}${armor > 12 ? `<span class="small">+${armor - 12}</span>` : ''}</div>` : ''}
@@ -210,7 +210,7 @@ function rewardCard(g) {
   const r = g.nextReward;
   if (!r) return `<a class="card flat reward-cta" href="#/season/rewards"><div class="row"><span class="ico-box">${icon('gift')}</span><div class="grow"><h3>Set a real reward</h3><div class="small muted">New running shoes at level 10? A trip when sub-100 falls? Put it on the line.</div></div>${icon('chev', 'dim')}</div></a>`;
   return `<a class="card reward" href="#/season/rewards">
-    <div class="row between"><div class="up">Next reward</div><span class="small dim">${esc(r.label)}</span></div>
+    <div class="row between"><h3>Next reward</h3><span class="small dim">${esc(r.label)}</span></div>
     <div class="row" style="margin-top:6px"><span class="ico-box">${icon('gift')}</span><h3 class="grow">${esc(r.text)}</h3><b class="num">${Math.round(r.progress * 100)}%</b></div>
     <div style="margin-top:10px">${bar(r.progress, 'thin')}</div>
   </a>`;
@@ -226,8 +226,8 @@ function notStarted(c) {
   const g = c.game;
   return `<div class="stack">
     <section class="hero">
-      <div class="kicker">Season 1 · Ignition</div>
       <div class="big">Starts in ${g.startsIn} day${g.startsIn === 1 ? '' : 's'}</div>
+      <div class="kicker">Season 1, Ignition</div>
       <div class="muted">${fmtDate(c.s.startDate, { weekday: 'long', day: 'numeric', month: 'long' })}. Use the days before to set your baseline.</div>
     </section>
     <div class="card"><h3>Pre-season checklist</h3>
@@ -257,7 +257,7 @@ function recapSheet(c) {
   const qDone = w.quests.filter(q => q.done).length;
   const head = { perfect: ['Perfect week', 'good', 'star'], complete: ['Week complete', 'good', 'check'], paused: ['Paused week', '', 'pause'], shielded: ['Saved by a shield', 'warn', 'shield'], missed: ['Missed sessions', 'bad', 'skull'], grace: ['Grace week (before FORGE)', '', 'book'] }[w.status] || ['Week done', '', 'check'];
   sheet(`
-    <div class="recap-head ${head[1]}">${icon(head[2])}<div><div class="up">Week ${w.w + 1} report · ${fmtDate(start, { day: 'numeric', month: 'short' })} to ${fmtDate(end, { day: 'numeric', month: 'short' })}</div><h2>${head[0]}</h2></div></div>
+    <div class="recap-head ${head[1]}">${icon(head[2])}<div><h2>${head[0]}</h2><div class="meta">Week ${w.w + 1} report, ${fmtDate(start, { day: 'numeric', month: 'short' })} to ${fmtDate(end, { day: 'numeric', month: 'short' })}</div></div></div>
     <div class="win-grid" style="margin-top:12px">
       <div class="win"><b class="num">${w.done.length}/${w.planned}</b><span>strength sessions</span></div>
       <div class="win"><b class="num">${w.cardioFilled}/${w.cardioSlots}</b><span>zone-2 walks</span></div>

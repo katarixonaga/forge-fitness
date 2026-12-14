@@ -217,7 +217,7 @@ export function planWeek(settings, w) {
   else if (isLight) trimSets(1);
   if (lowPower) {
     const strength = sessions.filter(s => s.kind === 'strength' && !s.optional).slice(0, 2);
-    strength.forEach(s => { s.items = s.items.slice(0, 4); s.items.forEach(i => { i.sets = Math.min(i.sets, 3); }); s.sub += ' · low-power'; });
+    strength.forEach(s => { s.items = s.items.slice(0, 4); s.items.forEach(i => { i.sets = Math.min(i.sets, 3); }); s.sub += ', low-power'; });
     const cardio = sessions.find(s => s.kind === 'cardio');
     sessions = [...strength, { ...cardio, minutes: 25, sub: '25 min easy' }];
   }

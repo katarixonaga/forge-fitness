@@ -64,10 +64,10 @@ function renderTop(c) {
   document.getElementById('top').innerHTML = `
     <a class="brand" href="#/today" style="color:inherit;text-decoration:none">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a1)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs>
-      <path d="M16 2l12 7v14l-12 7L4 23V9z" fill="url(#bm)"/><path d="M11 10h10M11 16h7M11 10v12" stroke="#13151b" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+      <path d="M16 2l12 7v14l-12 7L4 23V9z" fill="url(#bm)"/><path d="M11 10h10M11 16h7M11 10v12" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
       FORGE</a>
     <span class="spacer"></span>
-    <a href="#/more" class="sync-dot ${syncState.status}" title="Sync: ${esc(syncState.status)}${syncState.error ? ' · ' + esc(syncState.error) : ''}" aria-label="Sync status ${esc(syncState.status)}"></a>
+    <a href="#/more" class="sync-dot ${syncState.status}" title="Sync: ${esc(syncState.status)}${syncState.error ? ', ' + esc(syncState.error) : ''}" aria-label="Sync status ${esc(syncState.status)}"></a>
     ${chip}`;
 }
 
@@ -113,7 +113,7 @@ function xpFeedback(c) {
   const newBosses = lastBosses ? (g.bosses || []).filter(b => b.defeated && !lastBosses.has(b.id)) : [];
   if (newBosses.length) {
     const b = newBosses[newBosses.length - 1];
-    const lvl = lastLevel != null && g.level > lastLevel ? ` You also reached <b>level ${g.level}</b> · ${esc(g.title)}.` : '';
+    const lvl = lastLevel != null && g.level > lastLevel ? ` You also reached <b>level ${g.level}</b>, ${esc(g.title)}.` : '';
     celebrate({ ic: 'sword', kicker: 'Boss defeated', title: b.name, sub: (newBosses.length > 1 ? `${newBosses.length} bosses fell at once. +${newBosses.length * XP.boss} XP.` : `+${XP.boss} XP. The next one is already waiting.`) + lvl });
   } else if (lastLevel != null && g.level > lastLevel) {
     celebrate({ ic: 'crown', kicker: 'Level up', title: `Level ${g.level}`, sub: `${esc(g.title)}. Your level never drops; every rep from here builds on it.` });

@@ -26,7 +26,7 @@ export function render(c, args) {
       <div class="kpi"><div class="l">Trend</div><div class="v">${tNow ? fmtNum(tNow.trend, 1) : '-'}<small>kg</small></div><div class="d">${lost != null ? `${lost >= 0 ? '−' : '+'}${fmtNum(Math.abs(lost), 1)} kg since start` : 'no weigh-ins yet'}</div></div>
       <div class="kpi"><div class="l">Rate</div><div class="v">${rc.ratePct != null ? fmtNum(rc.ratePct, 2) : '-'}<small>%/wk</small></div><div class="d ${rc.status === 'on' ? 'good' : rc.status === 'fast' ? 'bad' : 'warn'}">${en ? `target ${fmtNum(en.targetRatePct, 2)} %` : ''}</div></div>
       <div class="kpi"><div class="l">Goal ETA</div><div class="v" style="font-size:19px">${eta?.done ? 'Reached' : eta?.date ? fmtDate(eta.date, { month: 'short', year: 'numeric' }) : '-'}</div><div class="d">${eta?.remaining ? `${fmtNum(eta.remaining, 1)} kg to ${fmtNum(en.goal, 1)}` : ''}</div></div>
-      <div class="kpi"><div class="l">Body fat</div><div class="v">${bf ? fmtNum(bf.pct, 1) : '-'}<small>%</small></div><div class="d">${bf ? `${bf.src} · ${fmtDate(bf.date)}` : 'scan or smart scale'}</div></div>
+      <div class="kpi"><div class="l">Body fat</div><div class="v">${bf ? fmtNum(bf.pct, 1) : '-'}<small>%</small></div><div class="d">${bf ? `${bf.src}, ${fmtDate(bf.date)}` : 'scan or smart scale'}</div></div>
     </div>
 
     <div class="card">
@@ -60,7 +60,7 @@ export function render(c, args) {
             <div class="kpi"><div class="l">Weight</div><div class="v" style="font-size:18px">${fmtNum(-mg.dW, 1)}</div></div>
             <div class="kpi"><div class="l">Fat</div><div class="v" style="font-size:18px">${mg.dF != null ? fmtNum(-mg.dF, 1) : '-'}</div></div>
             <div class="kpi"><div class="l">Muscle</div><div class="v" style="font-size:18px">${fmtNum(-mg.dM, 1)}</div></div></div>
-            <div class="tiny dim" style="margin-top:6px">kg change, ${fmtDate(mg.ref.date)} → ${fmtDate(mg.last.date)}</div>` : ''}
+            <div class="tiny dim" style="margin-top:6px">kg change, ${fmtDate(mg.ref.date)} to ${fmtDate(mg.last.date)}</div>` : ''}
         </div>
         <div class="card">
           <div class="row between"><h3>Body scans</h3><button class="btn sm" data-act="scan">${icon('plus')} Scan</button></div>
@@ -88,7 +88,7 @@ function segmental(sc) {
     return `<div class="seg-cell"><div class="tiny dim">${label}</div><div class="v">${fmtNum(l, 1)}</div><div class="tiny">lean ${dl != null ? `<span class="${dl >= -0.1 ? 'good' : 'warn'}">${dl >= 0 ? '+' : ''}${fmtNum(dl, 1)}</span>` : ''}</div>
       <div class="tiny" style="margin-top:2px">fat ${fmtNum(f, 1)} ${df != null ? `<span class="${df <= 0 ? 'good' : 'warn'}">${df >= 0 ? '+' : ''}${fmtNum(df, 1)}</span>` : ''}</div></div>`;
   };
-  return `<div class="up" style="margin:12px 0 8px">Segments · latest vs first scan (kg)</div>
+  return `<div class="up" style="margin:12px 0 8px">By body part: latest against first scan (kg)</div>
     <div class="bodymap">${cell('ArmR', 'Right arm')}${cell('Torso', 'Torso')}${cell('ArmL', 'Left arm')}<div></div>${cell('LegR', 'Right leg')}${cell('LegL', 'Left leg')}</div>`;
 }
 

@@ -55,7 +55,7 @@ export function historySpan(recs) {
 export function resultsHtml(results) {
   return `<div class="list" style="margin-top:12px">${results.map(r => `<div class="li"><span class="ico-box">${icon(r.error ? 'x' : 'check', r.error ? 'bad' : 'good')}</span>
     <div class="grow"><div class="t">${esc(r.name)}</div>
-    <div class="s">${r.error ? `<span class="bad">${esc(r.error)}</span>` : `${Object.entries(r.summary?.counts || {}).map(([t, n]) => `${fmtNum(n)} ${t}`).join(' · ') || 'nothing recognised'}${r.summary?.from ? ` · ${fmtDate(r.summary.from, { month: 'short', year: 'numeric' })} to ${fmtDate(r.summary.to, { month: 'short', year: 'numeric' })}` : ''}${r.changed != null ? ` · <b>${fmtNum(r.changed)} new/updated</b>` : ''}`}</div>
+    <div class="s">${r.error ? `<span class="bad">${esc(r.error)}</span>` : `${Object.entries(r.summary?.counts || {}).map(([t, n]) => `${fmtNum(n)} ${t}`).join(', ') || 'nothing recognised'}${r.summary?.from ? `, ${fmtDate(r.summary.from, { month: 'short', year: 'numeric' })} to ${fmtDate(r.summary.to, { month: 'short', year: 'numeric' })}` : ''}${r.changed != null ? `, <b>${fmtNum(r.changed)} new/updated</b>` : ''}`}</div>
     ${(r.summary?.warnings || []).map(w => `<div class="s warn">${esc(w)}</div>`).join('')}</div></div>`).join('')}</div>`;
 }
 

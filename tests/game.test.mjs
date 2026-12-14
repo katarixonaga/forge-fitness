@@ -91,7 +91,7 @@ test('shame: created per missed week, oldest redeemed by a later perfect week', 
   assert.equal(g.shame[0].penaltyXp, 3 * XP.missedSession + XP.zeroWeek);
   const red = g.events.filter(e => e.cat === 'redeem');
   assert.equal(red.length, 1);
-  assert.equal(red[0].label, 'Redemption · week 1');
+  assert.equal(red[0].label, 'Redemption, week 1');
   assert.equal(red[0].xp, XP.redemption);
 });
 
@@ -179,7 +179,7 @@ test('boss armor: misses armor the current boss, crossing staggers, plates break
   assert.equal(b.bosses[1].current, true);
   const ev = b.events.filter(e => e.cat === 'boss');
   assert.equal(ev.length, 1);
-  assert.equal(ev[0].label, 'Boss defeated · Sub-95');
+  assert.equal(ev[0].label, 'Boss defeated: Sub-95');
   assert.equal(ev[0].xp, XP.boss);
   // no misses: claimed on the crossing date
   const c = computeGame([...weights, ...week(0), ...week(1), ...week(2)], S, mon(3));
@@ -194,7 +194,7 @@ test('body-fat boss pays on the first scan that beats it', () => {
   const bf20 = g.bosses.find(x => x.id === 'bf20');
   assert.equal(bf20.defeated, true);
   assert.equal(bf20.date, '2027-01-03');
-  assert.ok(g.events.some(e => e.label === 'Boss defeated · Body fat under 20 %' && e.date === '2027-01-03'));
+  assert.ok(g.events.some(e => e.label === 'Boss defeated: Body fat under 20 %' && e.date === '2027-01-03'));
 });
 
 test('day won: weigh-in + food + steps, today checklist', () => {

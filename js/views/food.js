@@ -25,8 +25,8 @@ export function recipeSheet(id) {
   const r = RECIPES[id];
   if (!r) return;
   sheet(`
-    <div class="up">${r.mins} min · ${r.portions === 1 ? '1 portion' : `${r.portions} portions (tonight + tomorrow)`}</div>
-    <h2 style="margin-top:2px">${esc(r.name)}</h2>
+    <h2>${esc(r.name)}</h2>
+    <div class="meta">${r.mins} min, ${r.portions === 1 ? '1 portion' : `${r.portions} portions (tonight and tomorrow)`}</div>
     <div class="row wrap" style="gap:6px;margin-top:8px"><span class="chip accent">${fmtNum(r.kcal)} kcal</span><span class="chip">${r.p} g protein</span><span class="chip">per portion</span></div>
     ${r.leftover ? `<p class="small muted" style="margin:10px 0 0">Uses the potatoes and herb quark you made yesterday.</p>` : ''}
     <div class="g-sec"><div class="g-h">${icon('food')}Ingredients</div>
@@ -40,7 +40,7 @@ function setupCard(c, st) {
   const today = isoDate();
   const val = c.s.mealPlan?.start || nextMonday(today);
   return `<form class="card stack" id="mp-form">
-    <div class="row" style="gap:10px"><span class="ico-box">${icon('food')}</span><div><div class="up">${st.state === 'none' ? 'Set it up' : 'Plan dates'}</div><h3>${st.state === 'none' ? 'When do you start?' : 'Change the start'}</h3></div></div>
+    <div class="row" style="gap:10px"><span class="ico-box">${icon('food')}</span><div><h3>${st.state === 'none' ? 'When do you start?' : 'Change the start date'}</h3></div></div>
     <p class="small muted" style="margin:0">Pick the day of your first shop. The plan runs Monday to Sunday, the same week ${PLAN_WEEKS} times, then you change it up.</p>
     <div class="row wrap" style="align-items:flex-end">
       <label class="field grow" style="min-width:160px">First shop and day 1<input name="start" type="date" value="${esc(val)}" required></label>
@@ -57,12 +57,12 @@ function todayCard(c, st) {
   const name = { m1: d.m1, m2: d.m2 };
   const rid = { m1: d.m1Id, m2: d.m2Id };
   return `<div class="card glow">
-    <div class="row between"><div><div class="up">Today · ${DAYS[i]}</div><h3>${fmtNum(d.kcal)} kcal · ${d.p} g protein</h3></div>${logged ? `<span class="chip good">${icon('check')}Logged</span>` : ''}</div>
+    <div class="row between"><div><h3>Today, ${DAYS[i]}</h3><div class="meta">${fmtNum(d.kcal)} kcal, ${d.p} g protein</div></div>${logged ? `<span class="chip good">${icon('check')}Logged</span>` : ''}</div>
     <div class="slots">${RHYTHM.map(r => {
       const rec = name[r.slot];
       return `<${rec ? `button type="button" class="slot link" data-recipe="${rid[r.slot]}"` : 'div class="slot"'}>
         <span class="slot-t num">${r.time}</span>
-        <span class="grow"><b>${rec ? esc(rec.name) : esc(r.label)}</b><span class="small dim">${rec ? `${esc(r.label)}${r.slot === 'm1' && !RECIPES[rid.m1].first && !RECIPES[rid.m1].leftover ? ', from yesterday' : ''} · ` : ''}${esc(r.note)}</span></span>
+        <span class="grow"><b>${rec ? esc(rec.name) : esc(r.label)}</b><span class="small dim">${rec ? `${esc(r.label)}${r.slot === 'm1' && !RECIPES[rid.m1].first && !RECIPES[rid.m1].leftover ? ', from yesterday' : ''}, ` : ''}${esc(r.note)}</span></span>
         ${rec ? icon('chev', 'dim') : ''}
       </${rec ? 'button' : 'div'}>`;
     }).join('')}</div>
@@ -98,7 +98,7 @@ function shopCard(c, st) {
   const done = rows.filter(r => ticked.has(r.id)).length;
   const shopDay = addDays(st.start, w * 7);
   return `<div class="card" id="shop">
-    <div class="row between wrap"><div class="row" style="gap:10px"><span class="ico-box">${icon('check')}</span><div><div class="up">Shopping list</div><h3>${dayLabel(shopDay, { weekday: 'long', day: 'numeric', month: 'short' })}</h3></div></div>
+    <div class="row between wrap"><div class="row" style="gap:10px"><span class="ico-box">${icon('check')}</span><div><h3>Shopping list</h3><div class="meta">${dayLabel(shopDay, { weekday: 'long', day: 'numeric', month: 'short' })}</div></div></div>
       <span class="chip accent">about ${eur(listCost(rows))}</span></div>
     <div class="seg" style="margin-top:12px" role="tablist">${[...Array(st.weeks)].map((_, k) => `<button type="button" class="${k === w ? 'on' : ''}" data-week="${k}" role="tab" aria-selected="${k === w}">Week ${k + 1}</button>`).join('')}</div>
     <div class="row between" style="margin-top:12px"><span class="small muted">${done} of ${rows.length} in the basket</span>${done ? '<button class="btn ghost sm" type="button" id="shop-clear">Clear ticks</button>' : ''}</div>
@@ -119,8 +119,8 @@ function shopCard(c, st) {
 function recipesCard() {
   return `<div class="card">
     <h3>Recipes</h3>
-    <div class="rgrid" style="margin-top:10px">${Object.entries(RECIPES).map(([id, r]) => `<button type="button" class="rcard" data-recipe="${id}">
-      <b>${esc(r.name)}</b><span class="tiny dim">${r.mins} min · ${fmtNum(r.kcal)} kcal · ${r.p} g</span></button>`).join('')}</div>
+    <div class="list" style="margin-top:4px">${Object.entries(RECIPES).map(([id, r]) => `<button type="button" class="li link" data-recipe="${id}">
+      <span class="grow"><span class="t" style="display:block">${esc(r.name)}</span><span class="small dim">${r.mins} min, ${fmtNum(r.kcal)} kcal, ${r.p} g protein</span></span>${icon('chev', 'dim')}</button>`).join('')}</div>
   </div>`;
 }
 
@@ -131,12 +131,12 @@ export function todayMealCard(c) {
   if (st.state === 'upcoming') {
     if (st.daysTo > 21) return '';
     return `<a class="card link-card" href="#/food"><div class="row" style="gap:12px"><span class="ico-box">${icon('food')}</span>
-      <span class="grow" style="min-width:0"><span class="up">Food plan</span><b class="block-t">Starts ${dayLabel(st.start, { weekday: 'short', day: 'numeric', month: 'short' })}, in ${st.daysTo} day${st.daysTo === 1 ? '' : 's'}</b><span class="small dim">Day 1 is the first shop. List is ready.</span></span>${icon('chev', 'dim')}</div></a>`;
+      <span class="grow" style="min-width:0"><b class="block-t">Food plan starts ${dayLabel(st.start, { weekday: 'short', day: 'numeric', month: 'short' })}, in ${st.daysTo} day${st.daysTo === 1 ? '' : 's'}</b><span class="small dim">Day 1 is the first shop. List is ready.</span></span>${icon('chev', 'dim')}</div></a>`;
   }
   const d = planDay(st.week, daysBetween(mondayOf(c.today), c.today));
   const shopDay = daysBetween(mondayOf(c.today), c.today) === 0;
   return `<a class="card link-card" href="#/food"><div class="row" style="gap:12px"><span class="ico-box">${icon('food')}</span>
-    <span class="grow" style="min-width:0"><span class="up">${shopDay ? 'Shopping day · ' : ''}Food · week ${st.week + 1} of ${st.weeks}</span>
+    <span class="grow" style="min-width:0"><span class="meta block-t">${shopDay ? 'Shopping day. ' : ''}Food plan, week ${st.week + 1} of ${st.weeks}</span>
       <span class="small dim block-t">16:00 ${esc(d.m1.name)}</span><b class="block-t">${icon('flame', 'warn')} Cook: ${esc(d.m2.name)}</b></span>${icon('chev', 'dim')}</div></a>`;
 }
 
@@ -150,12 +150,12 @@ export function render(c) {
   const first = st.start ? planDay(0, 0) : null;
   const head = st.state === 'none' ? 'Set a start date to switch it on.'
     : st.state === 'upcoming' ? `Starts ${dayLabel(st.start, { weekday: 'long', day: 'numeric', month: 'long' })}, in ${st.daysTo} day${st.daysTo === 1 ? '' : 's'}. Day 1 is also your first shop.`
-    : st.state === 'active' ? `Week ${st.week + 1} of ${st.weeks} · day ${st.day + 1} · ends ${dayLabel(st.end, { day: 'numeric', month: 'short' })}`
+    : st.state === 'active' ? `Week ${st.week + 1} of ${st.weeks}, day ${st.day + 1}, ends ${dayLabel(st.end, { day: 'numeric', month: 'short' })}`
     : `Finished ${dayLabel(st.end, { day: 'numeric', month: 'short' })}. Time to change it up.`;
   return `<div class="stack">
     <section class="hero">
-      <div class="kicker">Food plan · ${PLAN_WEEKS} weeks · eat 16:00 to 21:00</div>
       <div class="big">${esc(PLAN_NAME)}</div>
+      <div class="kicker">Food plan for ${PLAN_WEEKS} weeks, eating from 16:00 to 21:00</div>
       <p class="muted small" style="margin:8px 0 0">${head}</p>
       <div class="row wrap" style="margin-top:10px;gap:6px"><span class="chip">${icon('flame')}about 1,800 kcal a day</span><span class="chip">${icon('egg')}150 to 170 g protein</span><span class="chip wrap">${icon('food')}${costLine()}</span></div>
     </section>
@@ -163,7 +163,7 @@ export function render(c) {
     <div class="cols">
       <div class="stack">
         ${st.state === 'active' ? todayCard(c, st) : ''}
-        ${st.state === 'upcoming' ? `<div class="card glow"><div class="up">Day 1 · ${dayLabel(st.start)}</div><h3 style="margin-top:2px">Shop, then 16:00 ${esc(first.m1.name)}</h3><p class="small muted" style="margin:6px 0 0">In the evening you cook the ${esc(first.m2.name.toLowerCase())}: two portions, one for Tuesday at 16:00. The shopping list for that day is below.</p></div>` : ''}
+        ${st.state === 'upcoming' ? `<div class="card glow"><h3>Day 1: shop, then ${esc(first.m1.name.toLowerCase())} at 16:00</h3><div class="meta">${dayLabel(st.start, { weekday: 'long', day: 'numeric', month: 'long' })}</div><p class="small muted" style="margin:6px 0 0">In the evening you cook the ${esc(first.m2.name.toLowerCase())}: two portions, one for Tuesday at 16:00. The shopping list for that day is below.</p></div>` : ''}
         ${st.state !== 'none' ? weekCard(c, st) : ''}
         ${st.state === 'none' ? setupCard(c, st) : ''}
         ${recipesCard()}

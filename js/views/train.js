@@ -18,8 +18,8 @@ export function render(c, args) {
 
   return `<div class="stack">
     <div class="row between wrap">
-      <div><div class="up">Season ${plan.season + 1} · ${esc(SEASON_META[plan.season].name)}</div><h1>Week ${w + 1}<span class="dim" style="font-size:16px"> of ${TOTAL_WEEKS}</span></h1>
-        <div class="muted small">${plan.start ? fmtDate(plan.start) + ' to ' + fmtDate(addDays(plan.start, 6)) : ''} · ${phaseText(plan, c.s)}</div></div>
+      <div><h1>Week ${w + 1}<span class="dim" style="font-size:16px"> of ${TOTAL_WEEKS}</span></h1><div class="meta">Season ${plan.season + 1}, ${esc(SEASON_META[plan.season].name)}</div>
+        <div class="muted small">${plan.start ? fmtDate(plan.start) + ' to ' + fmtDate(addDays(plan.start, 6)) : ''}, ${phaseText(plan, c.s)}</div></div>
       <div class="row">
         <a class="icon-btn" href="#/train/week/${Math.max(0, w - 1)}" aria-label="Previous week">${icon('back')}</a>
         ${w !== c.week ? `<a class="btn sm" href="#/train">This week</a>` : ''}
@@ -41,19 +41,19 @@ export function render(c, args) {
 function phaseText(plan, s) {
   if (plan.phase === 'home') return `Home: 12 kg bell + bodyweight (week ${plan.week + 1} of ${s.homeWeeks})`;
   if (plan.phase === 'calibration') return 'First gym week: find working weights at RPE 7';
-  return `Upper / Lower x4 · ${plan.style === 'str' ? 'strength rep ranges' : 'hypertrophy rep ranges'}`;
+  return `Upper / Lower x4, ${plan.style === 'str' ? 'strength rep ranges' : 'hypertrophy rep ranges'}`;
 }
 
 function sessionCard(s, c, workouts, doneSet, w) {
   if (s.kind === 'cardio') {
-    return `<div class="card"><div class="row"><span class="ico-box">${icon('walk')}</span><div class="grow"><h3>${esc(s.title)}</h3><div class="small muted">${esc(s.sub)} · nose-breathing pace, you could still talk</div></div></div>
+    return `<div class="card"><div class="row"><span class="ico-box">${icon('walk')}</span><div class="grow"><h3>${esc(s.title)}</h3><div class="small muted">${esc(s.sub)}, nose-breathing pace, you could still talk</div></div></div>
       <div class="small dim" style="margin-top:10px">Counts automatically from watch workouts (Samsung import) of 20+ min, or log it on Today.</div></div>`;
   }
   const done = doneSet.has(s.key);
   const items = s.items.map(i => resolveItem(i, workouts));
   return `<div class="card ${done ? '' : ''}">
     <div class="row between"><div><div class="row" style="gap:8px"><h3>${esc(s.title)}</h3>${done ? `<span class="chip good">${icon('check')}done</span>` : ''}${s.optional ? '<span class="chip">optional</span>' : ''}${s.deload ? '<span class="chip good">deload</span>' : ''}</div>
-      <div class="small muted">${esc(s.sub)} · ~${estMinutes(s)} min</div></div>
+      <div class="small muted">${esc(s.sub)}, ~${estMinutes(s)} min</div></div>
       ${w === c.week ? `<a class="btn sm ${done ? '' : 'primary'}" href="#/workout/${s.key}">${icon('play')}${done ? 'Again' : 'Start'}</a>` : ''}</div>
     <div class="list" style="margin-top:6px">
       ${items.map(i => {
@@ -63,7 +63,7 @@ function sessionCard(s, c, workouts, doneSet, w) {
         const tgt = t.sets[0];
         const kg = tgt.kg ? ` @ ${fmtNum(tgt.kg, tgt.kg % 1 ? 1 : 0)} kg` : '';
         return `<button class="li link ex-row" data-ex="${esc(i.exId)}">${thumb(i.exId)}<div class="grow" style="text-align:left"><div class="t" style="font-size:14px">${esc(ex.name)}${i.ladder ? ` <span class="chip" style="padding:1px 7px;font-size:10.5px">L${i.ladderPos + 1}/${i.ladderLen}</span>` : ''}</div>
-          <div class="s">${i.sets} × ${i.min}${i.max !== i.min ? '-' + i.max : ''}${unit}${ex.uni ? ' /side' : ''} · next: ${tgt.reps ?? tgt.secs}${unit}${kg}</div></div>${icon('chev', 'dim')}</button>`;
+          <div class="s">${i.sets} × ${i.min}${i.max !== i.min ? '-' + i.max : ''}${unit}${ex.uni ? ' /side' : ''}, next: ${tgt.reps ?? tgt.secs}${unit}${kg}</div></div>${icon('chev', 'dim')}</button>`;
       }).join('')}
     </div></div>`;
 }
@@ -78,7 +78,7 @@ function history(c, workouts) {
         const sets = d.exercises ? d.exercises.reduce((a, e) => a + e.sets.filter(s => s.done !== false).length, 0) : 0;
         const vol = d.exercises ? d.exercises.reduce((a, e) => a + e.sets.reduce((b, s) => b + (s.done !== false ? (s.kg || 0) * (s.reps || 0) : 0), 0), 0) : 0;
         return `<div class="li"><span class="ico-box">${icon(d.kind === 'strength' ? 'dumbbell' : d.kind === 'cardio' ? 'walk' : 'bolt')}</span>
-          <div class="grow"><div class="t">${esc(d.activity || d.kind)}</div><div class="s">${fmtDate(w.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${fmtNum(d.durationMin)} min${sets ? ` · ${sets} sets` : ''}${vol ? ` · ${fmtNum(vol)} kg volume` : ''}${d.avgHr ? ` · ♥ ${fmtNum(d.avgHr)}` : ''}${d.kcal ? ` · ${fmtNum(d.kcal)} kcal` : ''}</div></div>
+          <div class="grow"><div class="t">${esc(d.activity || d.kind)}</div><div class="s">${fmtDate(w.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}, ${fmtNum(d.durationMin)} min${sets ? `, ${sets} sets` : ''}${vol ? `, ${fmtNum(vol)} kg volume` : ''}${d.avgHr ? `, ♥ ${fmtNum(d.avgHr)}` : ''}${d.kcal ? `, ${fmtNum(d.kcal)} kcal` : ''}</div></div>
           <span class="chip">${esc(w.source)}</span></div>`;
       }).join('') : '<div class="dim small">No workouts yet.</div>'}
     </div></div></div>`;

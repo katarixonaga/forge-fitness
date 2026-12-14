@@ -55,10 +55,10 @@ export function render(c, args) {
   return `<div class="stack">
     <div class="wo-head">
       <div class="row between">
-        <div><div class="up">${esc(d.sub)}</div><h2>${esc(d.title)}</h2></div>
+        <div><h2>${esc(d.title)}</h2><div class="meta">${esc(d.sub)}</div></div>
         <div class="row"><span class="chip num" id="wo-time">0:00</span><button class="btn sm primary" data-finish>${icon('check')} Finish</button></div>
       </div>
-      <div class="bar thin" style="margin-top:10px"><i id="wo-prog" style="width:${(done / total) * 100}%"></i></div>
+      <div class="bar thin" id="wo-prog" style="margin-top:10px;--p:${(done / total).toFixed(3)}"><i></i></div>
     </div>
     ${d.items.map((it, xi) => exerciseCard(it, xi)).join('')}
     <div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost danger" data-cancel>${icon('trash')} Discard workout</button></div>
@@ -74,8 +74,8 @@ function exerciseCard(it, xi) {
       ${hasFigure(it.exId) ? `<button class="ex-fig" data-how="${esc(it.exId)}" aria-label="How to do ${esc(it.name)}"><span data-fig="${esc(it.exId)}"></span></button>` : ''}
       <div class="grow">
         <div class="ex-n">${esc(it.name)} ${it.level ? `<span class="chip" style="font-size:10.5px;padding:1px 7px">Level ${it.level}</span>` : ''}${it.levelUp ? ' <span class="chip accent">New!</span>' : ''}</div>
-        <div class="small muted">${it.sets.length} × ${it.min}${it.max !== it.min ? '-' + it.max : ''} ${unit}${it.uni ? ' per side' : ''} · rest ${it.rest}s</div>
-        <div class="small" style="margin-top:4px;color:var(--a2)">${esc(it.hint)}${it.note ? ' · ' + esc(it.note) : ''}</div>
+        <div class="small muted">${it.sets.length} × ${it.min}${it.max !== it.min ? '-' + it.max : ''} ${unit}${it.uni ? ' per side' : ''}, rest ${it.rest}s</div>
+        <div class="small" style="margin-top:4px;color:var(--a2)">${esc(it.hint)}${it.note ? ', ' + esc(it.note) : ''}</div>
         <button class="linkbtn small" data-how="${esc(it.exId)}" style="margin-top:6px">${icon('book')} How to do it</button>
       </div>
     </div>
@@ -118,7 +118,7 @@ export function mount(root, c, args) {
   const progress = () => {
     const total = d.items.reduce((a, i) => a + i.sets.length, 0);
     const done = d.items.reduce((a, i) => a + i.sets.filter(s => s.done).length, 0);
-    root.querySelector('#wo-prog').style.width = `${(done / total) * 100}%`;
+    root.querySelector('#wo-prog').style.setProperty('--p', (done / total).toFixed(3));
   };
 
   const view = root.firstElementChild; // fresh per render, so listeners never stack up
@@ -213,9 +213,9 @@ async function finish(c, d) {
     c.go('today');
     c.refresh();
     sheet(`<div style="text-align:center">
-      <div style="width:64px;height:64px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a1),var(--a2));color:#14161c;font-size:30px">${icon('trophy')}</div>
+      <div style="width:64px;height:64px;margin:0 auto 10px;border-radius:16px;display:grid;place-items:center;background:var(--a2);color:var(--on-straw);font-size:30px">${icon('trophy')}</div>
       <h2>${esc(d.title)} complete</h2>
-      <p class="muted">${done}/${total} sets · ${Math.round((Date.now() - d.startedAt) / 60000)} min${vol ? ` · ${fmtNum(vol)} kg moved` : ''}</p></div>
+      <p class="muted">${done}/${total} sets, ${Math.round((Date.now() - d.startedAt) / 60000)} min${vol ? `, ${fmtNum(vol)} kg moved` : ''}</p></div>
       <div class="win-grid">
         ${gain ? `<div class="win"><b class="grad-text">+${fmtNum(gain)}</b><span>XP</span></div>` : ''}
         ${rustOff ? `<div class="win"><b class="good">-${fmtNum(rustOff)}</b><span>rust scraped off</span></div>` : ''}
@@ -240,18 +240,18 @@ function startRest(secs, label) {
   const end = Date.now() + secs * 1000;
   const el = document.createElement('div');
   el.className = 'rest';
-  el.innerHTML = `<div><div class="tiny dim">REST · ${esc(label)}</div><div class="t num">0:00</div></div><div class="bar"><i></i></div>
+  el.innerHTML = `<div><div class="tiny dim">Rest, ${esc(label)}</div><div class="t num">0:00</div></div><div class="bar"><i></i></div>
     <button class="icon-btn" data-plus aria-label="Add 15 seconds">+15</button><button class="icon-btn" data-skip aria-label="Skip rest">${icon('x')}</button>`;
   document.body.appendChild(el);
   let until = end, total = secs * 1000;
-  const t = el.querySelector('.t'), b = el.querySelector('.bar i');
+  const t = el.querySelector('.t'), b = el.querySelector('.bar');
   el.querySelector('[data-plus]').onclick = () => { until += 15000; total += 15000; };
   el.querySelector('[data-skip]').onclick = stopRest;
   const loop = () => {
     if (!el.isConnected) { rest = null; return; } // removed by navigation: stop silently
     const left = Math.max(0, until - Date.now());
     t.textContent = `${Math.floor(Math.ceil(left / 1000) / 60)}:${pad(Math.ceil(left / 1000) % 60)}`;
-    b.style.width = `${(left / total) * 100}%`;
+    b.style.setProperty('--p', (left / total).toFixed(3));
     if (left <= 0) { beep(); navigator.vibrate?.([120, 80, 120]); stopRest(); return; }
     rest.raf = setTimeout(loop, 250);
   };

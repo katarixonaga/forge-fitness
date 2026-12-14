@@ -26,7 +26,7 @@ function historyCard(span, today) {
   ].filter(Boolean);
   return `<div class="hist">
     <div class="row between wrap"><b>${icon('check', 'good')} History on this device</b><span class="chip">${fmtDate(span.from, { month: 'short', year: 'numeric' })} to ${fmtDate(span.to, { month: 'short', year: 'numeric' })}</span></div>
-    <div class="small muted" style="margin-top:4px">${parts.join(' · ') || 'No usable records yet'}</div>
+    <div class="small muted" style="margin-top:4px">${parts.join(', ') || 'No usable records yet'}</div>
     ${first ? `<button class="btn sm" type="button" id="use-first" data-date="${first}" style="margin-top:10px">${icon('target')} ${clipped ? 'Start the run as early as possible' : 'Start the run at my first weigh-in'} (${fmtDate(first, { day: 'numeric', month: 'short', year: 'numeric' })})</button>
     ${clipped ? `<div class="tiny dim" style="margin-top:6px">Your history goes back further, but a run is 104 weeks, so this is the earliest start that still leaves a current week.</div>` : ''}` : ''}
   </div>`;
@@ -39,8 +39,8 @@ export function render(c) {
   const span = historySpan(c.recs);
   return `<div class="stack" style="max-width:680px;margin:0 auto">
     <section class="hero">
-      <div class="kicker">24 months · 8 seasons · 1 character</div>
-      <div class="big">Welcome to <span class="grad-text">FORGE</span></div>
+      <div class="big">Welcome to FORGE</div>
+      <div class="kicker">24 months, 8 seasons, one character</div>
       <p class="muted" style="margin:8px 0 0">Drastic but healthy fat loss, muscle kept, everything turned into a game you can actually stick to. Bring your history if you have it, set your baseline once; imports and the plan do the rest.</p>
     </section>
     ${sync.config() ? '' : `<div class="card tight row between"><span class="small muted">Already set up on another device?</span><a class="btn sm" href="#/more">${icon('cloud')} Connect sync</a></div>`}
@@ -79,7 +79,7 @@ export function render(c) {
         <li>${icon('shield')}<span><b>Shields and pauses.</b> Every 4-week streak earns a shield; sick or away, pause up to 2 weeks per season.</span></li>
         <li>${icon('gift')}<span><b>Real rewards.</b> Tie things you want to levels, bosses or seasons in the Season tab.</span></li>
       </ul>
-      <label class="check"><input type="checkbox" name="hardMode" ${s.hardMode !== false ? 'checked' : ''}> <span><b>Hard mode</b> <span class="small muted">· a missed planned session costs ${-XP.missedSession} season XP, a week with zero sessions ${-XP.zeroWeek} more. Recommended.</span></span></label>
+      <label class="check"><input type="checkbox" name="hardMode" ${s.hardMode !== false ? 'checked' : ''}> <span><b>Hard mode</b> <span class="small muted">A missed planned session costs ${-XP.missedSession} season XP, a week with zero sessions ${-XP.zeroWeek} more. Recommended.</span></span></label>
       <p class="small dim" style="margin:0">${icon('info')} Rate engine: up to 1 % body weight per week while body fat is high, slowing automatically as you get leaner. Every 13th week is a diet break + deload. Protein 2 g per kg goal weight.</p>
       <button class="btn primary lg block">${icon('flame')} Start the run</button>
     </form>

@@ -17,11 +17,11 @@ export function render(c, args = []) {
   const sum7 = recent.reduce((a, e) => a + e.xp, 0);
 
   return `<div class="stack">
-    <section class="hero" style="background:radial-gradient(520px 280px at 100% 0%, color-mix(in srgb, ${s.color} 38%, transparent), transparent 70%), var(--panel)">
+    <section class="hero" style="border-top: 3px solid ${s.color}">
       <div class="row between" style="align-items:flex-start">
         <div class="stack" style="gap:6px">
-          <div class="kicker">Season ${s.index + 1} of 8 · ${left} days left</div>
           <div class="big">${esc(s.name)}</div>
+          <div class="kicker">Season ${s.index + 1} of 8, ${left} days left</div>
           <div class="muted small">${esc(s.tag)}</div>
           <div class="row wrap" style="margin-top:6px"><span class="chip accent">Tier ${s.tier}/${TIERS}</span><span class="chip">${fmtNum(s.xp)} season XP</span>${s.penaltyXp ? `<span class="chip bad">${icon('skull')}${fmtNum(s.penaltyXp)} lost</span>` : ''}</div>
         </div>
@@ -36,22 +36,22 @@ export function render(c, args = []) {
     <div class="cols">
       <div class="stack">
         ${lore ? `<div class="card story">
-          <div class="row between"><div class="row" style="gap:10px"><span class="ico-box">${icon('book')}</span><div><div class="up">The forge · season ${s.index + 1}</div><h3>${esc(lore.title)}</h3></div></div></div>
+          <div class="row between"><div class="row" style="gap:10px"><span class="ico-box">${icon('book')}</span><div><h3>${esc(lore.title)}</h3><div class="meta">The story of season ${s.index + 1}</div></div></div></div>
           <p class="story-p">${esc(lore.intro)}</p>
           ${lore.chapters.map(ch => ch.tier <= s.tier
-            ? `<div class="chapter"><div class="up">Tier ${ch.tier} · ${esc(ch.title)}</div><p class="story-p">${esc(ch.text)}</p></div>`
-            : `<div class="chapter locked"><div class="up">${icon('book')} Tier ${ch.tier} · locked</div><div class="small dim">Reach tier ${ch.tier} this season to read on.</div></div>`).join('')}
+            ? `<div class="chapter"><div class="up">Tier ${ch.tier}: ${esc(ch.title)}</div><p class="story-p">${esc(ch.text)}</p></div>`
+            : `<div class="chapter locked"><div class="up">${icon('book')} Tier ${ch.tier} (locked)</div><div class="small dim">Reach tier ${ch.tier} this season to read on.</div></div>`).join('')}
         </div>` : ''}
 
         <div class="card">
-          <div class="row between"><div class="row" style="gap:10px"><span class="ico-box">${icon('map')}</span><div><div class="up">The journey</div><h3>104 weeks, one square each</h3></div></div></div>
+          <div class="row between"><div class="row" style="gap:10px"><span class="ico-box">${icon('map')}</span><div><h3>The journey</h3><div class="meta">104 weeks, one square each</div></div></div></div>
           ${journey(g, c)}
         </div>
 
         <div class="card">
-          <div class="row between"><div><div class="up">Character</div><h2>Level ${g.level} · ${esc(g.title)}</h2></div><span class="chip accent">Power ${g.stats.power}</span></div>
+          <div class="row between"><div><h2>Level ${g.level}, ${esc(g.title)}</h2><div class="meta">Your character</div></div><span class="chip accent">Power ${g.stats.power}</span></div>
           <div style="margin-top:8px">${bar(g.pct)}</div>
-          <div class="tiny dim" style="margin-top:4px">${fmtNum(g.into)} / ${fmtNum(g.need)} XP to level ${g.level + 1} · ${fmtNum(g.totalXp)} total · your level never drops</div>
+          <div class="tiny dim" style="margin-top:4px">${fmtNum(g.into)} / ${fmtNum(g.need)} XP to level ${g.level + 1}, ${fmtNum(g.totalXp)} total, your level never drops</div>
           ${rust.value > 0 ? `<div class="rust-note r-${rust.level}">${icon('rust')}<span><b>Rust ${rust.value}</b> is holding every stat back ${Math.round(rust.value / RUST.statDivisor * 100)} %. Raw power ${g.stats.rawPower ?? g.stats.power}, shown ${g.stats.power}.</span></div>` : ''}
           <div style="margin-top:10px">${radar(g.stats.list)}</div>
           <div class="list">${g.stats.list.map(st => `<div class="li" style="padding:8px 0"><b style="width:44px">${st.key}</b><div class="grow"><div class="small">${esc(st.name)}</div><div class="tiny dim">${esc(st.hint)}</div></div>${st.raw != null && st.raw !== st.value ? `<span class="tiny bad" style="margin-right:6px">-${st.raw - st.value}</span>` : ''}<b class="num">${st.value}</b></div>`).join('')}</div>
@@ -61,7 +61,7 @@ export function render(c, args = []) {
           <h3>Boss roadmap</h3>
           ${g.bosses.map(b => `<div class="boss ${b.defeated ? 'dead' : ''} ${b.current ? 'cur' : ''}">
             <div class="row between"><div class="row" style="gap:8px">${icon(b.defeated ? 'check' : b.staggered ? 'shield' : 'sword', b.defeated ? 'good' : b.staggered ? 'warn' : '')}<b>${esc(b.name)}</b></div>
-              <span class="small ${b.defeated ? 'good' : 'muted'}">${b.defeated ? (b.date ? 'defeated ' + fmtDate(b.date) : 'defeated') : b.staggered ? `staggered · ${b.armor} plate${b.armor > 1 ? 's' : ''}` : b.hp != null ? `${fmtNum(b.hp, 1)} ${b.kind === 'bf' ? '%' : b.kind === 'weight' ? 'kg' : ''} left${b.armor ? ` · ${b.armor} armor` : ''}` : 'needs a scan'}</span></div>
+              <span class="small ${b.defeated ? 'good' : 'muted'}">${b.defeated ? (b.date ? 'defeated ' + fmtDate(b.date) : 'defeated') : b.staggered ? `staggered, ${b.armor} plate${b.armor > 1 ? 's' : ''}` : b.hp != null ? `${fmtNum(b.hp, 1)} ${b.kind === 'bf' ? '%' : b.kind === 'weight' ? 'kg' : ''} left${b.armor ? `, ${b.armor} armor` : ''}` : 'needs a scan'}</span></div>
             ${!b.defeated && b.hp != null && b.maxHp ? `<div style="margin-top:7px">${bar(b.hp / b.maxHp, 'hp thin')}</div>` : ''}
           </div>`).join('')}
           <div class="tiny dim" style="margin-top:8px">Each boss pays +${XP.boss} XP. Missed sessions add armor plates to the current weight boss; each completed session breaks one.</div>
@@ -79,7 +79,7 @@ export function render(c, args = []) {
           <h3>Themes</h3><p class="small muted">Unlock accent colours by levelling up.</p>
           <div class="row wrap" style="margin-top:10px">${Object.entries(ACCENTS).map(([k, a]) => {
             const ok = g.unlockedAccents.includes(k);
-            return `<button class="btn sm ${c.s.accent === k ? 'primary' : ''}" data-accent="${k}" ${ok ? '' : 'disabled'} style="${ok ? '' : 'opacity:.45'}"><span style="width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,${a.c1},${a.c2})"></span>${a.label}${ok ? '' : ` · L${a.unlock}`}</button>`;
+            return `<button class="btn sm ${c.s.accent === k ? 'primary' : ''}" data-accent="${k}" ${ok ? '' : 'disabled'} style="${ok ? '' : 'opacity:.45'}"><span style="width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,${a.c1},${a.c2})"></span>${a.label}${ok ? '' : ` (level ${a.unlock})`}</button>`;
           }).join('')}</div>
         </div>
         <div class="card">
@@ -87,7 +87,7 @@ export function render(c, args = []) {
           <div class="list" style="margin-top:4px">${recent.length ? recent.slice(0, 40).map(e => `<div class="li" style="padding:8px 0"><div class="grow"><div class="small ${e.xp < 0 ? 'bad' : ''}">${esc(e.label)}</div><div class="tiny dim">${fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'short' })}</div></div><b class="num ${e.xp < 0 ? 'bad' : 'grad-text'}">${e.xp < 0 ? '' : '+'}${e.xp}</b></div>`).join('') : '<div class="dim small">Nothing yet this week.</div>'}</div>
           <details class="more" style="margin-top:8px"><summary>How XP works</summary>
             <div class="small muted" style="margin-top:8px;line-height:1.7">
-              <b style="color:var(--text)">Earn:</b> planned session ${XP.session} · bonus ${XP.bonus} · zone-2 ${XP.cardio} · weigh-in ${XP.weighIn} · step goal ${XP.steps} · food logged ${XP.foodLogged} · protein ${XP.protein} · calories on target ${XP.kcalOnTarget} · sleep 7 h+ ${XP.sleep} · scan ${XP.scan} · PR ${XP.pr} · quest ${XP.quest} · week complete ${XP.weekComplete} · perfect week ${XP.perfectWeek} · day won ${XP.dayWon} · comeback ${XP.comeback} · redemption ${XP.redemption} · boss ${XP.boss}.<br>
+              <b style="color:var(--text)">Earn:</b> planned session ${XP.session}, bonus ${XP.bonus}, zone-2 ${XP.cardio}, weigh-in ${XP.weighIn}, step goal ${XP.steps}, food logged ${XP.foodLogged}, protein ${XP.protein}, calories on target ${XP.kcalOnTarget}, sleep 7 h+ ${XP.sleep}, scan ${XP.scan}, PR ${XP.pr}, quest ${XP.quest}, week complete ${XP.weekComplete}, perfect week ${XP.perfectWeek}, day won ${XP.dayWon}, comeback ${XP.comeback}, redemption ${XP.redemption}, boss ${XP.boss}.<br>
               <b style="color:var(--text)">Lose (hard mode ${g.hardMode ? 'on' : 'off'}):</b> each missed planned session ${XP.missedSession} season XP, a week with zero sessions another ${XP.zeroWeek}. Season tiers can drop; your lifetime level never does.<br>
               <b style="color:var(--text)">Rust:</b> +${RUST.miss} per missed session, scraped off by training. It shrinks every stat.<br>
               <b style="color:var(--text)">Safety nets:</b> every 4-week streak earns a shield that saves a missed week from the penalty and the card (not from rust). Low-power weeks shrink the plan. ${PAUSES_PER_SEASON} pause weeks per season for sickness or travel.
@@ -123,10 +123,10 @@ const KINDS = { level: 'Reach level', sessions: 'Complete sessions', season_tier
 function rewardsCard(g) {
   const list = g.rewards || [];
   return `<div class="card" id="rewards">
-    <div class="row between"><div class="row" style="gap:10px"><span class="ico-box">${icon('gift')}</span><div><div class="up">Real rewards</div><h3>What you are playing for</h3></div></div><button class="btn sm" data-reward="new">${icon('plus')} Add</button></div>
+    <div class="row between"><div class="row" style="gap:10px"><span class="ico-box">${icon('gift')}</span><div><h3>Real rewards</h3><div class="meta">What you are playing for</div></div></div><button class="btn sm" data-reward="new">${icon('plus')} Add</button></div>
     ${list.length ? `<div class="list" style="margin-top:8px">${list.map(r => `<button class="li link reward-li ${r.unlocked ? 'on' : ''}" data-reward="${esc(r.id)}">
         <span class="tick ${r.unlocked ? 'on' : ''}">${r.unlocked ? icon('check') : icon('gift')}</span>
-        <div class="grow" style="text-align:left"><div class="t">${esc(r.text)}</div><div class="s">${esc(r.label)}${r.unlocked ? ' · unlocked, go get it' : ` · ${Math.round(r.progress * 100)} %`}</div>${r.unlocked ? '' : `<div style="margin-top:6px">${bar(r.progress, 'thin')}</div>`}</div>
+        <div class="grow" style="text-align:left"><div class="t">${esc(r.text)}</div><div class="s">${esc(r.label)}${r.unlocked ? ', unlocked, go get it' : `, ${Math.round(r.progress * 100)} %`}</div>${r.unlocked ? '' : `<div style="margin-top:6px">${bar(r.progress, 'thin')}</div>`}</div>
       </button>`).join('')}</div>`
     : `<p class="small muted" style="margin-top:8px">Rewards you choose yourself work better than any badge. Tie something you really want to a milestone: new shoes at level 10, a weekend away when sub-100 falls, a massage after 50 sessions.</p>`}
   </div>`;

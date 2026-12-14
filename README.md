@@ -58,6 +58,7 @@ It works on phone and desktop, offline, and installs as an app.
 ## Tech
 
 - Plain HTML, CSS and ES modules. No build step, no dependencies, no CDN.
+- Look and feel: see `DESIGN.md` (soot, iron and heat; the heat scale on progress is the one signature).
 - Hand-made SVG charts, and a zip reader built on `DecompressionStream`.
 - IndexedDB for local storage, a service worker for offline use.
 - Strict CSP: the only network target is `*.supabase.co`.
