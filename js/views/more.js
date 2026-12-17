@@ -5,6 +5,8 @@ import { fmtNum, num, fmtDate, isoDate, mondayOf, nextMonday } from '../core/uti
 import { XP } from '../core/game.js';
 import { defaultGoalWeight, live } from '../core/model.js';
 import * as A from '../actions.js';
+import { logTape, logBp, addPhotos } from '../checkins.js';
+import { forget as forgetPhoto, flushPhotos } from '../core/photos.js';
 import { importAny, resultsHtml, dropZone, wireDropZone, weightNear } from '../importflow.js';
 
 let lastResults = null;
@@ -32,6 +34,9 @@ export function render(c) {
         <button class="btn" data-act="scan">${icon('scan')} Gym scan</button>
         <button class="btn" data-act="food">${icon('food')} Food day</button>
         <button class="btn" data-act="cardio">${icon('walk')} Cardio</button>
+        <button class="btn" data-act="tape">${icon('target')} Tape check</button>
+        <button class="btn" data-act="bp">${icon('heart')} Blood pressure</button>
+        <button class="btn" data-act="photos">${icon('eye')} Photos</button>
       </div>
     </div>
 
@@ -107,7 +112,7 @@ export function mount(root, c) {
     lastResults = await importAny(files);
     c.refresh();
   });
-  root.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => ({ weight: A.logWeight, scan: A.logScan, food: A.logFood, cardio: A.logCardio })[b.dataset.act](c)));
+  root.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => ({ weight: A.logWeight, scan: A.logScan, food: A.logFood, cardio: A.logCardio, tape: logTape, bp: logBp, photos: addPhotos })[b.dataset.act](c)));
 
   root.querySelector('#cfg-form')?.addEventListener('submit', e => {
     e.preventDefault(); const f = formData(e.target);
@@ -163,7 +168,12 @@ export function mount(root, c) {
     sheet(`<h2>Delete ${ids.length} ${esc(t)} record(s) from ${esc(src)}?</h2><p class="muted small">Also removed on your other devices at the next sync. You can re-import the file afterwards.</p>
       <div class="row" style="margin-top:14px"><button class="btn danger" data-yes>Delete</button><button class="btn" data-close>Cancel</button></div>`, (el, close) => {
       el.querySelector('[data-yes]').addEventListener('click', async () => {
-        close(); await db.put(ids.map(id => ({ ...db.get(id), deleted: true, data: {} }))); toast(`Deleted ${ids.length} records`);
+        close();
+        const keys = t === 'photo' ? ids.map(id => db.get(id)?.data?.key).filter(Boolean) : [];
+        await db.put(ids.map(id => ({ ...db.get(id), deleted: true, data: {} })));
+        for (const k of keys) await forgetPhoto(k);
+        if (keys.length) flushPhotos();
+        toast(`Deleted ${ids.length} records`);
       });
     });
   }));

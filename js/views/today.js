@@ -10,6 +10,7 @@ import { thumb } from '../exercise.js';
 import * as A from '../actions.js';
 import * as db from '../core/db.js';
 import { todayMealCard } from './food.js';
+import { dueCard, mountDue } from '../checkins.js';
 
 const pick = (list, seed) => list[hashStr(String(seed)) % list.length];
 
@@ -120,6 +121,7 @@ export function render(c) {
 
         <div class="card tight"><div class="small muted">${icon('info')} ${esc(rc.msg)}</div></div>
         ${todayMealCard(c)}
+        ${dueCard(c)}
 
         ${boss ? bossCard(boss) : ''}
         ${rewardCard(g)}
@@ -304,5 +306,6 @@ export function mount(root, c) {
     else if (a === 'train' && next) c.go('workout/' + next.key);
   }));
   root.querySelectorAll('[data-cardio]').forEach(b => b.addEventListener('click', () => A.logCardio(c)));
+  mountDue(root, c);
   if (c.game.ready && !document.querySelector('.scrim')) setTimeout(() => { if (root.isConnected && (location.hash.startsWith('#/today') || location.hash === '' || location.hash === '#/')) recapSheet(c); }, 400);
 }

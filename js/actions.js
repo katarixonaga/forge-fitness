@@ -5,6 +5,7 @@ import { isoDate, num, pad, uid, round } from './core/util.js';
 import { weekKey } from './core/program.js';
 import { scans } from './core/model.js';
 import { sheet, toast, icon, esc, formData } from './ui.js';
+import { bpFields, readBp, saveBp, bpHabit, BP_HOW } from './checkins.js';
 
 const validDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && d <= isoDate();
 const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -19,6 +20,10 @@ export function logWeight(c) {
         <label class="field">Weight (kg)<input name="kg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="${esc(last ? last.kg : '')}" required></label>
         <label class="field">Date<input name="date" type="date" required value="${esc(isoDate())}" max="${esc(isoDate())}"></label>
       </div>
+      <details class="more" ${bpHabit(c) ? 'open' : ''}><summary>+ Blood pressure (optional)</summary>
+        <p class="tiny dim" style="margin:8px 0 4px">${esc(BP_HOW)}</p>
+        ${bpFields()}
+      </details>
       <details class="more"><summary>+ Scale extras (optional)</summary>
         <div class="grid g2" style="margin-top:10px">
           <label class="field">Body fat %<input name="bf" type="number" inputmode="decimal" step="0.1"></label>
@@ -33,11 +38,14 @@ export function logWeight(c) {
       if (!validDay(f.date)) { toast('Pick a valid date, not in the future', 'err'); return; }
       const kg = num(f.kg);
       if (!kg || kg < 30 || kg > 300) { toast('Enter a weight between 30 and 300 kg', 'err'); return; }
+      const bp = readBp(f);
+      if (bp.error) { toast(bp.error, 'err'); return; }
       const data = { weightKg: round(kg, 2), time: f.date === isoDate() ? nowHM() : '07:00' };
       if (num(f.bf)) data.bodyFatPct = num(f.bf);
       if (num(f.mus)) data.muscleKg = num(f.mus);
       await db.put({ id: `body:manual:${f.date}`, type: 'body', date: f.date, source: 'manual', data });
       close();
+      if (bp.data) await saveBp(f.date, bp.data);
     });
   });
 }

@@ -50,6 +50,22 @@ When both devices are signed in, lock the door:
 - Supabase → **Authentication → Sign In / Providers** → turn off **Allow new users to sign up**.
 - Nobody else can create an account in your project after that.
 
+## 4. Turn on progress photos (once)
+
+Progress photos need one extra step in Supabase, a private storage bucket:
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Paste the whole file `supabase/photos.sql` → **Run**. You should see "Success. No rows returned".
+3. In FORGE: **Progress** → **Progress photos** → **Photos**. The first time, FORGE asks you to set a **photo passphrase**.
+   - Save it in your password manager straight away. Without it nobody can open the photos, not even with database access.
+   - On your second device, the first tap on **Show photos** asks for the same passphrase once.
+
+How the photos are protected:
+- FORGE shrinks each photo, removes its metadata (GPS location, camera, time) and encrypts it with your passphrase **on the device**, before it is saved anywhere.
+- Supabase only stores the encrypted file, in a private bucket where each account can only reach its own folder.
+- **Lock photos on this device** (under Show photos) forgets the key on that device, for example on a shared PC. The passphrase unlocks them again.
+- The JSON backup does not contain the photos. To keep your own copy, open a photo and tap **Save to device**.
+
 ## Good to know
 
 - **Pause rule.** Free projects pause after 7 days without any activity. Opening FORGE every few days keeps it awake. If it ever pauses: Supabase dashboard → **Restore project**. Your data is kept.

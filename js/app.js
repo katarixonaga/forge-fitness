@@ -9,6 +9,7 @@ import { ACCENTS } from './core/defaults.js';
 import { isoDate } from './core/util.js';
 import { icon, svgDefs, toast, esc } from './ui.js';
 import { disposeCharts } from './charts.js';
+import { flushPhotos } from './core/photos.js';
 
 import * as Today from './views/today.js';
 import * as Train from './views/train.js';
@@ -164,7 +165,7 @@ async function boot() {
   // Never re-render under the user's thumbs mid-workout; the logger keeps its own draft.
   const inWorkout = () => parseRoute().name === 'workout';
   db.subscribe((reason) => { if (inWorkout() || reason === 'sync') { memo = null; return; } render(); });
-  onSync(() => { if (!syncState.busy && !inWorkout()) render(); else { memo = null; renderTop(ctx()); } });
+  onSync(() => { if (!syncState.busy && !inWorkout()) render(); else { memo = null; renderTop(ctx()); } if (syncState.status === 'idle') flushPhotos(); });
   addEventListener('hashchange', async () => {
     // A sign-in link opened in a tab that already runs FORGE.
     if (/^#\/?(access_token|error|error_code)=|&(access_token|error_code)=/.test(location.hash)) {

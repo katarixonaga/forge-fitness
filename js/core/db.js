@@ -60,7 +60,7 @@ export function all() { return [...cache.values()]; }
 export function get(id) { return cache.get(id) || null; }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const TYPES = new Set(['body', 'scan', 'nutrition', 'daily', 'sleep', 'workout', 'settings', 'note']);
+const TYPES = new Set(['body', 'scan', 'nutrition', 'daily', 'sleep', 'workout', 'settings', 'note', 'measure', 'vitals', 'photo']);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Guard: a malformed record (bad date, unknown type) would break every chart on every device. */
 export function validRecord(r) {

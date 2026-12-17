@@ -3,6 +3,7 @@ import { lineChart, barChart } from '../charts.js';
 import { addDays, fmtNum, fmtDate, round } from '../core/util.js';
 import { scans, muscleGuard, rateCheck, goalEta, perDay, latestBodyFat } from '../core/model.js';
 import * as A from '../actions.js';
+import { bodyCards, mountBody } from '../checkins.js';
 
 const RANGES = [['30', '30 d'], ['90', '90 d'], ['365', '1 y'], ['all', 'All']];
 
@@ -34,6 +35,8 @@ export function render(c, args) {
       <div id="ch-weight" style="margin-top:8px"></div>
       <div class="small muted" style="margin-top:6px">${icon('info')} ${esc(rc.msg)}</div>
     </div>
+
+    ${bodyCards(c)}
 
     <div class="cols">
       <div class="stack">
@@ -101,6 +104,7 @@ export function mount(root, c, args) {
   root.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => c.go('progress/' + b.dataset.range)));
   root.querySelectorAll('[data-act=scan]').forEach(b => b.addEventListener('click', () => A.logScan(c)));
   root.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => A.logScan(c, b.dataset.edit)));
+  mountBody(root, c);
 
   // weight + projection to goal at the current rate
   const tr = c.trend.filter(p => p.date >= from);

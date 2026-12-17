@@ -43,6 +43,28 @@ async function call(path, { method = 'GET', body, auth = true, headers = {} } = 
   return data;
 }
 
+export function userId() { return session()?.user?.id || null; }
+
+/**
+ * Raw request to the private `photos` storage bucket. Bytes in, Response out.
+ * Only ever carries encrypted photo files (see photos.js); RLS limits every
+ * account to its own folder.
+ */
+export async function storageReq(method, objPath, body) {
+  const c = config();
+  if (!c || !session()) { const e = new Error('Sync is not set up.'); e.status = 0; throw e; }
+  const path = method === 'GET' ? `/storage/v1/object/authenticated/photos/${objPath}` : `/storage/v1/object/photos/${objPath}`;
+  const headers = { apikey: c.anonKey, Authorization: `Bearer ${await accessToken()}` };
+  if (body) { headers['Content-Type'] = 'application/octet-stream'; headers['x-upsert'] = 'true'; }
+  const res = await fetch(c.url + path, { method, headers, body });
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`, code = null;
+    try { const j = await res.json(); msg = j.message || j.error || msg; code = j.statusCode || null; } catch { /* not json */ }
+    const e = new Error(msg); e.status = Number(code) || res.status; throw e;
+  }
+  return res;
+}
+
 /** Email the sign-in link (and code, if the template has one) and remember the request on this device. */
 export async function sendCode(email) {
   const e = email.trim();
